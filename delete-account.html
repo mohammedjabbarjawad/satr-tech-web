@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>طلب حذف الحساب والبيانات | منظومة نواتك - satr-tech.com</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0B132B;
+            --brand-green: #145239;
+            --brand-green-dark: #0F3D2A;
+            --card-bg: #FFFFFF;
+            --text-dark: #0F172A;
+            --text-muted: #475569;
+            --border-soft: #CBD5E1;
+            --danger: #B91C1C;
+            --danger-bg: #FEF2F2;
+            --info-bg: #F8FAFC;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1E3A8A 0%, #0F2856 48%, var(--bg-dark) 100%);
+            color: var(--text-dark);
+            padding: 28px 16px 48px;
+            line-height: 1.8;
+        }
+
+        .wrapper {
+            max-width: 760px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 34px 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 20px;
+            margin-bottom: 22px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: #FEE2E2;
+            color: var(--danger);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 14.5px;
+            color: var(--text-muted);
+        }
+
+        .info-box {
+            background: var(--info-bg);
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+
+        .info-box h2 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--brand-green);
+            margin-bottom: 8px;
+        }
+
+        .info-box ul {
+            padding-right: 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+        }
+
+        .warn-box {
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            font-size: 13.5px;
+            color: #92400E;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1.5px solid var(--border-soft);
+            border-radius: 12px;
+            font-size: 14.5px;
+            color: var(--text-dark);
+            background: #FFFFFF;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--brand-green);
+        }
+
+        textarea {
+            min-height: 92px;
+            resize: vertical;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            flex: 1 1 220px;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #FFFFFF;
+        }
+
+        .btn-secondary {
+            background: #F1F5F9;
+            color: var(--text-dark);
+            border: 1px solid var(--border-soft);
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+            font-size: 14px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #E2E8F0;
+            font-size: 13.5px;
+        }
+
+        .footer-links a {
+            color: var(--brand-green);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .wrapper {
+                padding: 24px 18px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="wrapper">
+        <header class="header">
+            <div class="badge">حذف الحساب والبيانات • NAWATUK</div>
+            <h1>طلب حذف الحساب والبيانات</h1>
+            <p class="subtitle">منظومة نواتك التعليمية: إدارتك • مدرستك • حساباتك • بياناتك</p>
+        </header>
+
+        <div class="info-box">
+            <h2>طريقة تقديم الطلب وما يُحذف وما يُحتفظ به</h2>
+            <ul>
+                <li><strong>من داخل تطبيق إدارتك (لمدير المدرسة):</strong> افتح <strong>الإعدادات &gt; إدارة الحساب وطلب الحذف &gt; طلب حذف الحساب والمدرسة</strong> وأكد الهوية بكتابة كلمة المرور مرتين ليصل الطلب مباشرة إلى فريق الدعم الفني في «بياناتك».</li>
+                <li><strong>من خارج التطبيق (عبر الويب):</strong> استخدم النموذج أدناه لإرسال الطلب مباشرة من بريدك المسجّل في حال حذف التطبيق أو لأي دور وظيفي آخر.</li>
+                <li><strong>ما يتم حذفه:</strong> حساب الدخول الشخصي (البريد الإلكتروني أو بيانات الاعتماد)، الجلسات النشطة، والملف الشخصي للمستخدم خلال مدة أقصاها <strong>7 إلى 14 يوم عمل</strong> بعد التحقق من ملكية الحساب.</li>
+                <li><strong>حسابات الموظفين والطلبة:</strong> حذف حساب الدخول الشخصي يزيل وصول المستخدم فقط ولا يمس سجلات المدرسة أو بقية المستخدمين.</li>
+                <li><strong>البيانات المؤسسية والمالية:</strong> السجلات الدراسية الرسمية (الحضور والدرجات) والسجلات والوصولات المحاسبية في تطبيق «حساباتك» تخضع لالتزامات المؤسسة التعليمية والتدقيق المالي، ولا تُحذف إلا بطلب رسمي موثّق من الإدارة المؤسسة للمدرسة (أو بعد نقل الإدارة عبر خيار «تسليم الإدارة» في تطبيق إدارتك).</li>
+            </ul>
+        </div>
+
+        <div class="warn-box">
+            <strong>ملاحظة للتحقق والأمان:</strong> لحماية بيانات المدارس والطلبة من الحذف غير المصرح به، يتم التحقق من هوية صاحب الطلب عبر البريد الإلكتروني المسجّل في المنظومة قبل تنفيذ الحذف النهائي.
+        </div>
+
+        <form id="deleteRequestForm">
+            <div class="form-group">
+                <label for="appSelect">التطبيق المعني</label>
+                <select id="appSelect" required>
+                    <option value="إدارتك (com.nawatuk.idaratuk)">إدارتك (com.nawatuk.idaratuk)</option>
+                    <option value="مدرستك (com.nawatuk.madrasatuk)">مدرستك (com.nawatuk.madrasatuk)</option>
+                    <option value="حساباتك (com.nawatuk.hisabatuk)">حساباتك (com.nawatuk.hisabatuk)</option>
+                    <option value="بياناتك (com.nawatuk.bayanatuk)">بياناتك (com.nawatuk.bayanatuk)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="userEmail">البريد الإلكتروني المسجّل (أو رقم الهاتف للحساب)</label>
+                <input type="text" id="userEmail" placeholder="example@gmail.com أو 07XXXXXXXXX" required />
+            </div>
+
+            <div class="form-group">
+                <label for="schoolName">اسم المدرسة</label>
+                <input type="text" id="schoolName" placeholder="اكتب اسم المدرسة المسجلة" required />
+            </div>
+
+            <div class="form-group">
+                <label for="deletionScope">نوع طلب الحذف</label>
+                <select id="deletionScope" required>
+                    <option value="حذف حساب الدخول الشخصي فقط دون المساس بسجلات المدرسة">حذف حساب الدخول الشخصي فقط</option>
+                    <option value="حذف حساب مدير المدرسة وإغلاق حساب المدرسة بالكامل">حذف حساب مدير المدرسة وإغلاق حساب المدرسة بالكامل</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">ملاحظات إضافية (اختياري)</label>
+                <textarea id="notes" placeholder="أي تفاصيل إضافية تساعد فريق الدعم في التحقق وتنفيذ الطلب بسرعة"></textarea>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="btn btn-danger">إرسال طلب الحذف عبر البريد الإلكتروني</button>
+                <button type="button" id="copyBtn" class="btn btn-secondary">نسخ نص الطلب للمراسلة</button>
+            </div>
+        </form>
+
+        <div id="resultBox" class="result-box"></div>
+
+        <div class="footer-links">
+            <a href="/privacy.html">الاطلاع على سياسة الخصوصية</a>
+            <a href="/">العودة إلى الصفحة الرئيسية</a>
+        </div>
+    </main>
+
+    <script>
+        const SUPPORT_EMAIL = "2m2.dev.acc@gmail.com";
+        const form = document.getElementById("deleteRequestForm");
+        const copyBtn = document.getElementById("copyBtn");
+        const resultBox = document.getElementById("resultBox");
+
+        function buildMessage() {
+            const app = document.getElementById("appSelect").value;
+            const account = document.getElementById("userEmail").value.trim();
+            const school = document.getElementById("schoolName").value.trim();
+            const scope = document.getElementById("deletionScope").value;
+            const notes = document.getElementById("notes").value.trim();
+
+            return [
+                "السلام عليكم فريق دعم منظومة نواتك،",
+                "أرغب بتقديم طلب حذف حساب وفق المعلومات التالية:",
+                "- التطبيق: " + app,
+                "- البريد الإلكتروني / المعرّف: " + account,
+                "- اسم المدرسة: " + school,
+                "- نطاق الحذف: " + scope,
+                notes ? "- ملاحظات: " + notes : ""
+            ].filter(Boolean).join("\n");
+        }
+
+        function showResult(html) {
+            resultBox.innerHTML = html;
+            resultBox.style.display = "block";
+        }
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const subject = encodeURIComponent("طلب حذف حساب - منظومة نواتك");
+            const body = encodeURIComponent(buildMessage());
+            window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+            showResult(
+                `تم تجهيز طلب الحذف لإرساله إلى <strong>${SUPPORT_EMAIL}</strong>. إذا لم يُفتح تطبيق البريد تلقائياً، استخدم زر <strong>«نسخ نص الطلب للمراسلة»</strong> وأرسله عبر بريدك المسجّل.`
+            );
+        });
+
+        copyBtn.addEventListener("click", async () => {
+            if (!form.reportValidity()) return;
+            const text = buildMessage();
+            try {
+                await navigator.clipboard.writeText(text);
+                showResult(
+                    `تم نسخ نص طلب الحذف بنجاح. أرسله من بريدك المسجّل إلى <strong>${SUPPORT_EMAIL}</strong> وستتم معالجته خلال 7 إلى 14 يوم عمل.`
+                );
+            } catch {
+                showResult(
+                    `يرجى إرسال بياناتك من بريدك المسجّل إلى <strong>${SUPPORT_EMAIL}</strong> للمعالجة خلال 7 إلى 14 يوم عمل.`
+                );
+            }
+        });
+    </script>
+</body>
+</html>

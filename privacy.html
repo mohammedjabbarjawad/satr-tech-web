@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سياسة الخصوصية | منظومة نواتك (إدارتك - مدرستك - حساباتك - بياناتك)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0B132B;
+            --brand-green: #145239;
+            --brand-green-dark: #0F3D2A;
+            --accent: #38BDF8;
+            --card-bg: #FFFFFF;
+            --text-dark: #0F172A;
+            --text-muted: #475569;
+            --border-soft: #E2E8F0;
+            --surface-soft: #F8FAFC;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1E3A8A 0%, #0F2856 48%, var(--bg-dark) 100%);
+            color: var(--text-dark);
+            padding: 28px 16px 48px;
+            line-height: 1.85;
+        }
+
+        .wrapper {
+            max-width: 880px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 36px 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 24px;
+            margin-bottom: 26px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: #EAF4F0;
+            color: var(--brand-green);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--brand-green-dark);
+            margin-bottom: 8px;
+        }
+
+        .meta {
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        h2 {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--brand-green);
+            margin: 24px 0 10px;
+        }
+
+        p, li {
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        ul {
+            padding-right: 22px;
+            margin-top: 8px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 12px;
+            margin: 14px 0 10px;
+        }
+
+        .app-card {
+            background: var(--surface-soft);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .app-card strong {
+            display: block;
+            color: var(--text-dark);
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .app-id {
+            display: inline-block;
+            direction: ltr;
+            font-size: 12px;
+            color: #1E3A8A;
+            background: #EFF6FF;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .notice {
+            background: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin: 16px 0;
+        }
+
+        .notice p {
+            color: #166534;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            background: var(--brand-green);
+            color: #FFFFFF;
+        }
+
+        .btn-secondary {
+            background: #F1F5F9;
+            color: var(--text-dark);
+            border: 1px solid var(--border-soft);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 13px;
+            color: #64748B;
+        }
+
+        @media (max-width: 600px) {
+            .wrapper {
+                padding: 24px 18px;
+            }
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="wrapper">
+        <header class="header">
+            <div class="badge">NAWATUK — SATR-TECH.COM</div>
+            <h1>سياسة الخصوصية لمنظومة نواتك التعليمية</h1>
+            <p class="meta">شركة نواتك للحلول البرمجية • آخر تحديث: 17 كانون الأول 2026</p>
+        </header>
+
+        <section>
+            <p>
+                توضح سياسة الخصوصية هذه كيفية جمع واستخدام وحماية البيانات في تطبيقات منظومة <strong>نواتك</strong> التعليمية، المملوكة والمطوّرة من قبل <strong>شركة نواتك للحلول البرمجية</strong>. باستخدامك لأي من تطبيقات المنظومة فإنك توافق على الممارسات الموضحة أدناه.
+            </p>
+
+            <h2>1. التطبيقات المشمولة بهذه السياسة</h2>
+            <div class="apps-grid">
+                <div class="app-card">
+                    <strong>تطبيق إدارتك</strong>
+                    <span class="app-id">com.nawatuk.idaratuk</span>
+                    <p>الإدارة المدرسية الذكية للمدير والكادر التعليمي والإداري.</p>
+                </div>
+                <div class="app-card">
+                    <strong>تطبيق مدرستك</strong>
+                    <span class="app-id">com.nawatuk.madrasatuk</span>
+                    <p>بوابة الطالب وولي الأمر لمتابعة الحضور والدرجات والجدول والإشعارات.</p>
+                </div>
+                <div class="app-card">
+                    <strong>تطبيق حساباتك</strong>
+                    <span class="app-id">com.nawatuk.hisabatuk</span>
+                    <p>منظومة الإدارة المالية والأقساط والرواتب والسندات المدرسية.</p>
+                </div>
+                <div class="app-card">
+                    <strong>تطبيق بياناتك</strong>
+                    <span class="app-id">com.nawatuk.bayanatuk</span>
+                    <p>منصة الرقابة والدعم الفني وإدارة الاشتراكات لفريق نواتك.</p>
+                </div>
+            </div>
+
+            <h2>2. البيانات التي نجمعها وسبب جمعها</h2>
+            <ul>
+                <li><strong>بيانات الحساب والهوية:</strong> البريد الإلكتروني، الاسم الكامل، رقم الهاتف، الدور الوظيفي، ومعرّف المدرسة؛ وذلك لإنشاء الحسابات، التحقق من الهوية، وتطبيق صلاحيات الوصول الآمنة.</li>
+                <li><strong>البيانات المدرسية والتعليمية:</strong> أسماء الطلبة والكادر، الصفوف والشعب، سجلات الحضور والغياب والإنذارات، الجداول الدراسية والامتحانية، الدرجات، المخزن والكتب المدرسية، وذلك لتشغيل الوظائف الأساسية للمدرسة.</li>
+                <li><strong>البيانات المالية (تطبيق حساباتك):</strong> سجلات الأقساط والقبض والمصروفات والإيرادات والرواتب التي تدخلها إدارة المدرسة أو المحاسب المخوّل.</li>
+                <li><strong>الصور والمرفقات والمحادثات:</strong> الصور الشخصية، مرفقات الدردشة المدرسية، وصور الوثائق أو الإيصالات التي يختار المستخدم رفعها طوعاً، وتُحفظ بشكل آمن في خوادم التخزين السحابية للمنظومة.</li>
+            </ul>
+
+            <h2>3. أذونات الجهاز المستخدمة</h2>
+            <ul>
+                <li><strong>الإنترنت وحالة الشبكة (INTERNET / ACCESS_NETWORK_STATE):</strong> في التطبيقات الأربعة، للتواصل المشفر مع الخوادم السحابية والمزامنة الفورية.</li>
+                <li><strong>الكاميرا (CAMERA):</strong> في تطبيقي <strong>إدارتك</strong> و<strong>حساباتك</strong> فقط، وتُستخدم حصراً لمسح رموز QR/الباركود (للهويات والكتب وبوابة الحضور) أو تصوير المستندات والإيصالات عند طلب المستخدم ذلك. لا يتم التقاط أي صور أو فيديو في الخلفية.</li>
+                <li><strong>الاهتزاز (VIBRATE):</strong> في تطبيق <strong>إدارتك</strong> فقط، لإعطاء تنبيه لمسي عند قراءة الباركود.</li>
+            </ul>
+
+            <div class="notice">
+                <p>نؤكد أن تطبيقات منظومة نواتك خالية تماماً من الإعلانات التجارية، ولا تقوم ببيع أو تأجير أو مشاركة بيانات المستخدمين أو الطلبة مع أي أطراف ثالثة لأغراض تسويقية أو إعلانية.</p>
+            </div>
+
+            <h2>4. تخزين البيانات وأمانها</h2>
+            <p>
+                تُخزَّن البيانات وتُعالَج عبر بنية <strong>Supabase</strong> السحابية مع تشفير الاتصالات أثناء النقل عبر بروتوكول <strong>HTTPS/TLS</strong>، وتُطبَّق سياسات عزل صارمة على مستوى الصفوف (Row Level Security - RLS) بحيث تبقى بيانات كل مدرسة معزولة عن المدارس الأخرى ولا يطّلع عليها إلا المستخدمون المخوّلون داخل المدرسة نفسها أو فريق الدعم الفني المختص عند الحاجة للدعم.
+            </p>
+
+            <h2>5. حذف الحساب والاحتفاظ بالبيانات</h2>
+            <ul>
+                <li>يمكن طلب حذف حساب الدخول الشخصي والبيانات المرتبطة به عبر صفحة الويب العامة: <a href="/delete-account.html">https://satr-tech.com/delete-account.html</a>، أو من خلال مسؤول المدرسة أو فريق الدعم الفني.</li>
+                <li>نظراً لطبيعة المنظومة المشتركة للمؤسسات التعليمية، فإن حذف حساب مستخدم فردي (مثل معلم أو موظف) يزيل بيانات دخوله الشخصية دون المساس بسجلات المدرسة أو الطلبة.</li>
+                <li>في حال طلب مدير المدرسة إغلاق حساب المدرسة بالكامل، يُشترط التحقق من الصفة الإدارية (أو نقل الإدارة لمدير بديل)، مع مراعاة الاحتفاظ المؤقت أو القانوني بالوثائق المالية والسجلات الدراسية المطلوبة محاسبياً أو تنظيمياً وفق أنظمة المؤسسة التعليمية.</li>
+            </ul>
+
+            <h2>6. خصوصية الأطفال والطلبة</h2>
+            <p>
+                تطبيق <strong>مدرستك</strong> مخصص لأولياء الأمور والطلبة لمتابعة شؤونهم المدرسية عبر حسابات تُنشئها وتديرها إدارة المدرسة حصراً، ولا يتيح التسجيل الحر للأطفال ولا يعرض إعلانات أو محتوى غير ملائم.
+            </p>
+
+            <h2>7. التواصل والدعم</h2>
+            <p>
+                لأي استفسار حول سياسة الخصوصية أو حماية البيانات، يمكنكم التواصل معنا عبر:
+            </p>
+            <ul>
+                <li><strong>الموقع الرسمي:</strong> <a href="https://satr-tech.com">https://satr-tech.com</a></li>
+                <li><strong>البريد الإلكتروني للدعم والخصوصية:</strong> <a href="mailto:2m2.dev.acc@gmail.com">2m2.dev.acc@gmail.com</a></li>
+            </ul>
+        </section>
+
+        <div class="actions">
+            <a href="/delete-account.html" class="btn btn-primary">صفحة طلب حذف الحساب والبيانات</a>
+            <a href="/" class="btn btn-secondary">العودة إلى الصفحة الرئيسية</a>
+        </div>
+
+        <footer class="footer">
+            © 2026 شركة نواتك للحلول البرمجية (NAWATUK) — satr-tech.com
+        </footer>
+    </main>
+</body>
+</html>
