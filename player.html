@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مشغّل التلفزيون التربوي | منظومة نواتك</title>
+  <style>
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #000000; overflow: hidden;
+      font-family: Tahoma, Arial, sans-serif; color: #FFFFFF;
+    }
+    .wrap {
+      position: relative; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at top right, #145239 0%, #0F3D2A 48%, #0B132B 100%);
+    }
+    iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      border: 0; display: block; background: #000000;
+    }
+    .empty {
+      padding: 24px; max-width: 560px; text-align: center;
+    }
+    .icon {
+      width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px;
+      background: rgba(146, 193, 33, 0.16); border: 1px solid rgba(146, 193, 33, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; color: #D9F99D;
+    }
+    .pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12); color: #EAF4F0;
+      font-size: 11.5px; font-weight: bold; margin-bottom: 10px;
+    }
+    h2 { margin: 0 0 8px 0; font-size: 18px; }
+    p { margin: 0; font-size: 13px; color: #CBD5E1; line-height: 1.75; }
+  </style>
+</head>
+<body>
+  <div id="root" class="wrap"></div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var v = (params.get("v") || "").replace(/[^a-zA-Z0-9_-]/g, "");
+      var list = (params.get("list") || "").replace(/[^a-zA-Z0-9_-]/g, "");
+      var title = params.get("t") || "التلفزيون التربوي العراقي";
+      var sub = params.get("s") || "اختر محاضرة من القائمة للبدء بالمشاهدة داخل المشغّل الدراسي المغلق.";
+      var root = document.getElementById("root");
+
+      if (v || list) {
+        var src = v
+          ? "https://www.youtube.com/embed/" + v + "?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&hl=ar&autoplay=1&origin=" + encodeURIComponent(window.location.origin) + (list ? "&list=" + list : "")
+          : "https://www.youtube.com/embed/videoseries?list=" + list + "&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&hl=ar&origin=" + encodeURIComponent(window.location.origin);
+
+        var iframe = document.createElement("iframe");
+        iframe.src = src;
+        iframe.title = title;
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.allowFullscreen = true;
+        root.appendChild(iframe);
+      } else {
+        var box = document.createElement("div");
+        box.className = "empty";
+        var icon = document.createElement("div");
+        icon.className = "icon";
+        icon.innerHTML = "&#9654;";
+        var pill = document.createElement("div");
+        pill.className = "pill";
+        pill.textContent = "مشغّل دراسي مغلق • التلفزيون التربوي العراقي";
+        var h2 = document.createElement("h2");
+        h2.textContent = title;
+        var p = document.createElement("p");
+        p.textContent = sub;
+        box.appendChild(icon);
+        box.appendChild(pill);
+        box.appendChild(h2);
+        box.appendChild(p);
+        root.appendChild(box);
+      }
+    })();
+  </script>
+</body>
+</html>
