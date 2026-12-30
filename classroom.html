@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الفصل الافتراضي المباشر | منظومة نواتك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1220;
+      --surface: #111C2E;
+      --surface-2: #18263D;
+      --border: #243552;
+      --primary: #145239;
+      --primary-bright: #1B7A56;
+      --accent: #92C121;
+      --danger: #DC2626;
+      --warn: #F59E0B;
+      --info: #0284C7;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+    }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Layout */
+    .app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+
+    /* Top Header */
+    .topbar {
+      height: 56px; flex-shrink: 0;
+      background: linear-gradient(90deg, #0E2A20 0%, #111C2E 55%, #0F172A 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; gap: 10px; z-index: 20;
+    }
+    .brand-block { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(220, 38, 38, 0.18); border: 1px solid rgba(220, 38, 38, 0.55);
+      color: #FCA5A5; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #EF4444;
+      animation: pulse 1.4s infinite;
+    }
+    .rec-pill {
+      display: none; align-items: center; gap: 6px;
+      background: rgba(220, 38, 38, 0.9); color: #FFF;
+      font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; flex-shrink: 0;
+    }
+    .rec-pill.active { display: inline-flex; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.85); } }
+
+    .title-wrap { min-width: 0; }
+    .session-title {
+      font-size: 14px; font-weight: 800; color: #FFF;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px;
+    }
+    .session-sub {
+      font-size: 11px; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .top-center { display: flex; align-items: center; gap: 6px; }
+    .mode-btn {
+      background: var(--surface-2); color: #CBD5E1; border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .15s;
+    }
+    .mode-btn.active {
+      background: var(--primary-bright); border-color: #25A171; color: #FFF;
+    }
+    .top-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .meta-chip {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; color: #E2E8F0;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1; min-height: 0; display: flex; position: relative; overflow: hidden;
+    }
+    .stage-area {
+      flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+      position: relative; background: #070C16;
+    }
+
+    /* Video Stage */
+    .video-stage {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px; gap: 10px;
+      overflow: hidden;
+    }
+    .spotlight-box {
+      flex: 1; min-height: 0; position: relative;
+      background: radial-gradient(circle at center, #132238 0%, #0A111F 100%);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .spotlight-box video {
+      width: 100%; height: 100%; object-fit: contain; background: #000;
+    }
+    .spotlight-box.cover video { object-fit: cover; }
+    .spotlight-label {
+      position: absolute; bottom: 12px; right: 12px;
+      background: rgba(11, 18, 32, 0.78); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 5px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; z-index: 5;
+    }
+    .avatar-placeholder {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      text-align: center; padding: 20px;
+    }
+    .avatar-circle {
+      width: 82px; height: 82px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, #0F766E 100%);
+      border: 3px solid rgba(146, 193, 33, 0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: 800; color: #FFF;
+    }
+    .filmstrip {
+      height: 118px; flex-shrink: 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+    }
+    .filmstrip:empty { display: none; }
+    .tile {
+      width: 168px; min-width: 168px; height: 100%; position: relative;
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .tile.speaking { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(146,193,33,0.3); }
+    .tile.hand-up { border-color: var(--warn); }
+    .tile video { width: 100%; height: 100%; object-fit: cover; }
+    .tile-avatar {
+      width: 46px; height: 46px; border-radius: 50%; background: #1E3A5F;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
+    }
+    .tile-footer {
+      position: absolute; bottom: 4px; left: 5px; right: 5px;
+      background: rgba(11, 18, 32, 0.78); padding: 2px 7px; border-radius: 7px;
+      font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+    .tile-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hand-badge {
+      position: absolute; top: 6px; left: 6px;
+      background: var(--warn); color: #111827; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px;
+    }
+
+    /* Interactive Whiteboard */
+    .wb-stage {
+      display: none; flex: 1; min-height: 0; flex-direction: column; padding: 10px; gap: 8px;
+    }
+    .wb-stage.active { display: flex; }
+    .video-stage.hidden { display: none; }
+
+    .wb-toolbar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 6px 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .wb-group { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid var(--border); }
+    .wb-group:last-child { border-left: 0; padding-left: 0; }
+    .wb-btn {
+      background: var(--surface-2); color: #E2E8F0; border: 1px solid transparent;
+      border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .wb-btn:hover { background: #233757; }
+    .wb-btn.active { background: var(--primary-bright); border-color: #34D399; color: #FFF; }
+    .wb-btn.danger { background: rgba(220,38,38,0.2); color: #FCA5A5; }
+    .color-dot {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25);
+      cursor: pointer; padding: 0;
+    }
+    .color-dot.active { border-color: #FFF; transform: scale(1.18); box-shadow: 0 0 0 2px var(--accent); }
+    .wb-canvas-wrap {
+      flex: 1; min-height: 0; position: relative; background: #FFFFFF;
+      border-radius: var(--radius); overflow: hidden; border: 2px solid var(--border);
+      touch-action: none;
+    }
+    #wbCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+    .wb-readonly-pill {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(15, 23, 42, 0.82); color: #FDE68A;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Side Panel (Participants / Chat / Polls) */
+    .side-panel {
+      width: 330px; max-width: 88vw; flex-shrink: 0;
+      background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; z-index: 15; transition: transform .2s ease;
+    }
+    .side-panel.collapsed { display: none; }
+    .side-tabs {
+      display: flex; border-bottom: 1px solid var(--border); background: #0E1726; padding: 6px; gap: 5px;
+    }
+    .side-tab {
+      flex: 1; background: transparent; color: var(--muted); border: 0;
+      padding: 7px 6px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .side-tab.active { background: var(--surface-2); color: #FFF; }
+    .badge-cnt {
+      background: var(--primary-bright); color: #FFF; font-size: 10px; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px;
+    }
+    .badge-cnt.warn { background: var(--warn); color: #111827; }
+    .side-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; display: none; flex-direction: column; gap: 8px; }
+    .side-body.active { display: flex; }
+
+    /* Participants list */
+    .part-row {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .part-row.raised { border-color: var(--warn); background: rgba(245, 158, 11, 0.1); }
+    .part-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .part-name { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .role-tag {
+      font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+      background: rgba(20, 82, 57, 0.5); color: #A7F3D0;
+    }
+    .part-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .mini-btn {
+      background: #0F172A; color: #E2E8F0; border: 1px solid var(--border);
+      padding: 3px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mini-btn.ok { background: rgba(22, 163, 74, 0.22); border-color: #22C55E; color: #BBF7D0; }
+    .mini-btn.warn { background: rgba(245, 158, 11, 0.2); border-color: var(--warn); color: #FDE68A; }
+    .mini-btn.danger { background: rgba(220, 38, 38, 0.2); border-color: #EF4444; color: #FCA5A5; }
+
+    /* Chat */
+    .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+    .msg {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 7px 10px; font-size: 12.5px; line-height: 1.55;
+    }
+    .msg.teacher { border-color: rgba(146,193,33,0.45); background: rgba(20,82,57,0.28); }
+    .msg-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .msg-sender { font-weight: 800; color: #E2E8F0; }
+    .msg.teacher .msg-sender { color: #D9F99D; }
+    .chat-compose {
+      border-top: 1px solid var(--border); padding-top: 8px; display: flex; gap: 6px;
+    }
+    .chat-input {
+      flex: 1; background: #0B1220; color: #FFF; border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 12.5px; outline: none;
+    }
+    .chat-input:focus { border-color: var(--accent); }
+    .chat-send {
+      background: var(--primary-bright); color: #FFF; border: 0; border-radius: 10px;
+      padding: 0 14px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Polls */
+    .poll-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .poll-q { font-size: 13px; font-weight: 800; color: #FFF; }
+    .poll-opt {
+      position: relative; overflow: hidden; background: #0E1726; border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 10px; cursor: pointer; display: flex; justify-content: space-between;
+      font-size: 12px; font-weight: 700; color: #E2E8F0;
+    }
+    .poll-opt.voted { border-color: var(--accent); }
+    .poll-bar {
+      position: absolute; top: 0; right: 0; bottom: 0; background: rgba(27, 122, 86, 0.35);
+      pointer-events: none; transition: width .3s ease;
+    }
+    .poll-opt span { position: relative; z-index: 2; }
+    .poll-form {
+      background: #0E1726; border: 1px dashed var(--border); border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .poll-form input {
+      background: var(--surface-2); color: #FFF; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 9px; font-size: 12px;
+    }
+
+    /* Bottom Control Bar */
+    .controls-bar {
+      height: 68px; flex-shrink: 0;
+      background: #0E1726; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
+      overflow-x: auto; z-index: 20;
+    }
+    .ctrl-btn {
+      background: var(--surface-2); color: #F1F5F9; border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 13px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      transition: .15s;
+    }
+    .ctrl-btn:hover { background: #233757; }
+    .ctrl-btn.on { background: var(--primary-bright); border-color: #34D399; color: #FFF; }
+    .ctrl-btn.off { background: rgba(220, 38, 38, 0.16); border-color: rgba(220, 38, 38, 0.45); color: #FCA5A5; }
+    .ctrl-btn.warn-on { background: var(--warn); border-color: #FCD34D; color: #111827; }
+    .ctrl-btn.rec-on { background: var(--danger); border-color: #FCA5A5; color: #FFF; animation: pulse 1.6s infinite; }
+    .ctrl-btn.leave { background: #991B1B; border-color: #DC2626; color: #FFF; }
+    .ctrl-btn.end-all { background: #DC2626; border-color: #F87171; color: #FFF; }
+
+    /* Overlays & Toasts */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(7, 12, 22, 0.92);
+      display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+    }
+    .overlay.hidden { display: none; }
+    .overlay-card {
+      max-width: 440px; width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .overlay-card h2 { margin: 0 0 8px 0; font-size: 18px; color: #FFF; }
+    .overlay-card p { margin: 0 0 16px 0; font-size: 13px; color: var(--muted); line-height: 1.75; }
+    .primary-cta {
+      background: var(--primary-bright); color: #FFF; border: 0; border-radius: 11px;
+      padding: 10px 20px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .toast-wrap {
+      position: fixed; top: 66px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; gap: 6px; z-index: 90; pointer-events: none;
+    }
+    .toast {
+      background: rgba(17, 28, 46, 0.96); border: 1px solid var(--accent); color: #FFF;
+      padding: 8px 16px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); text-align: center;
+    }
+    .audio-unlock {
+      display: none; position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: var(--warn); color: #111827; border: 0; border-radius: 999px;
+      padding: 8px 18px; font-size: 12.5px; font-weight: 800; cursor: pointer; z-index: 85;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    .audio-unlock.show { display: inline-flex; align-items: center; gap: 6px; }
+
+    @media (max-width: 860px) {
+      .session-title { max-width: 150px; font-size: 12.5px; }
+      .session-sub, .meta-chip.hide-sm { display: none; }
+      .side-panel {
+        position: fixed; top: 56px; bottom: 68px; left: 0; width: 88vw; max-width: 340px;
+        box-shadow: 8px 0 30px rgba(0,0,0,0.65);
+      }
+      .ctrl-btn { padding: 8px 10px; font-size: 11.5px; }
+      .ctrl-btn .lbl { display: none; }
+      .filmstrip { height: 92px; }
+      .tile { width: 132px; min-width: 132px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-block">
+        <span class="live-pill"><span class="live-dot"></span>مباشر</span>
+        <span id="recBadge" class="rec-pill"><span class="live-dot" style="background:#FFF"></span><span id="recTimer">تسجيل 00:00</span></span>
+        <div class="title-wrap">
+          <div id="sessionTitle" class="session-title">الفصل الافتراضي المباشر</div>
+          <div id="sessionSub" class="session-sub">منظومة نواتك التعليمية</div>
+        </div>
+      </div>
+
+      <div class="top-center">
+        <button id="btnModeVideo" class="mode-btn active" onclick="setStageMode('video')">🎥 البث</button>
+        <button id="btnModeWb" class="mode-btn" onclick="setStageMode('wb')">📝 السبورة التفاعلية</button>
+      </div>
+
+      <div class="top-meta">
+        <span id="clockChip" class="meta-chip hide-sm">⏱ 00:00</span>
+        <span id="countChip" class="meta-chip">👥 1</span>
+        <button id="btnToggleSide" class="mode-btn" onclick="toggleSidePanel()">💬 اللوحة</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <main class="stage-area">
+        <!-- Video Stage -->
+        <section id="videoStage" class="video-stage">
+          <div id="spotlightBox" class="spotlight-box">
+            <div class="avatar-placeholder">
+              <div class="avatar-circle">🎓</div>
+              <div style="font-size:15px;font-weight:800;">جاري الاتصال بغرفة الدرس الافتراضي...</div>
+              <div style="font-size:12px;color:#94A3B8;">ستظهر شاشة المعلم أو الكاميرا هنا فور بدء البث</div>
+            </div>
+          </div>
+          <div id="filmstrip" class="filmstrip"></div>
+        </section>
+
+        <!-- Interactive Whiteboard -->
+        <section id="wbStage" class="wb-stage">
+          <div id="wbToolbar" class="wb-toolbar">
+            <div class="wb-group">
+              <button class="wb-btn active" data-tool="pen" onclick="wbSetTool('pen', this)">✏️ قلم</button>
+              <button class="wb-btn" data-tool="highlighter" onclick="wbSetTool('highlighter', this)">🖍️ تمييز</button>
+              <button class="wb-btn" data-tool="line" onclick="wbSetTool('line', this)">╱ خط</button>
+              <button class="wb-btn" data-tool="arrow" onclick="wbSetTool('arrow', this)">↗ سهم</button>
+              <button class="wb-btn" data-tool="rect" onclick="wbSetTool('rect', this)">▭ مستطيل</button>
+              <button class="wb-btn" data-tool="circle" onclick="wbSetTool('circle', this)">◯ دائرة</button>
+              <button class="wb-btn" data-tool="text" onclick="wbSetTool('text', this)">أ نص</button>
+              <button class="wb-btn" data-tool="eraser" onclick="wbSetTool('eraser', this)">🧽 ممحاة</button>
+            </div>
+            <div class="wb-group">
+              <button class="color-dot active" style="background:#111827" onclick="wbSetColor('#111827', this)"></button>
+              <button class="color-dot" style="background:#DC2626" onclick="wbSetColor('#DC2626', this)"></button>
+              <button class="color-dot" style="background:#2563EB" onclick="wbSetColor('#2563EB', this)"></button>
+              <button class="color-dot" style="background:#16A34A" onclick="wbSetColor('#16A34A', this)"></button>
+              <button class="color-dot" style="background:#D97706" onclick="wbSetColor('#D97706', this)"></button>
+              <button class="color-dot" style="background:#7C3AED" onclick="wbSetColor('#7C3AED', this)"></button>
+            </div>
+            <div class="wb-group">
+              <button class="wb-btn active" data-size="3" onclick="wbSetSize(3, this)">رفيع</button>
+              <button class="wb-btn" data-size="6" onclick="wbSetSize(6, this)">متوسط</button>
+              <button class="wb-btn" data-size="12" onclick="wbSetSize(12, this)">سميك</button>
+            </div>
+            <div class="wb-group" id="wbTeacherTools">
+              <button class="wb-btn" onclick="wbCycleBg()">📐 خلفية</button>
+              <button class="wb-btn" onclick="wbUndo()">↩ تراجع</button>
+              <button class="wb-btn danger" onclick="wbClear()">🗑 مسح</button>
+              <button class="wb-btn" onclick="wbPrevPage()">◀</button>
+              <span id="wbPageIndicator" style="font-size:12px;font-weight:800;padding:0 4px;">1 / 1</span>
+              <button class="wb-btn" onclick="wbNextPage()">▶</button>
+              <button class="wb-btn" onclick="wbAddPage()">＋ صفحة</button>
+            </div>
+            <div class="wb-group">
+              <button class="wb-btn" onclick="wbExportPng()">💾 حفظ صورة</button>
+            </div>
+          </div>
+
+          <div class="wb-canvas-wrap">
+            <canvas id="wbCanvas"></canvas>
+            <div id="wbReadonlyPill" class="wb-readonly-pill" style="display:none;">وضع المشاهدة — اطلب من الأستاذ الإذن للكتابة على السبورة</div>
+            <div id="wbTextModal" style="display:none;position:absolute;top:14px;right:14px;background:#0E1726;border:1px solid #92C121;border-radius:11px;padding:8px;gap:6px;align-items:center;z-index:10;box-shadow:0 8px 20px rgba(0,0,0,0.45);">
+              <input id="wbTextInput" type="text" maxlength="120" placeholder="اكتب النص واضغط إدراج..." style="background:#18263D;color:#FFF;border:1px solid #243552;border-radius:8px;padding:5px 9px;font-size:12.5px;width:210px;" onkeydown="if(event.key==='Enter')wbCommitText()" />
+              <button class="wb-btn active" onclick="wbCommitText()">إدراج</button>
+              <button class="wb-btn danger" onclick="wbCancelText()">إلغاء</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Side Panel -->
+      <aside id="sidePanel" class="side-panel">
+        <div class="side-tabs">
+          <button class="side-tab active" data-tab="participants" onclick="switchSideTab('participants', this)">
+            👥 الحضور <span id="handCntBadge" class="badge-cnt warn" style="display:none">0</span>
+          </button>
+          <button class="side-tab" data-tab="chat" onclick="switchSideTab('chat', this)">
+            💬 الدردشة <span id="chatUnreadBadge" class="badge-cnt" style="display:none">0</span>
+          </button>
+          <button class="side-tab" data-tab="polls" onclick="switchSideTab('polls', this)">
+            📊 التفاعل <span id="pollBadge" class="badge-cnt" style="display:none">0</span>
+          </button>
+        </div>
+
+        <!-- Participants -->
+        <div id="tab-participants" class="side-body active">
+          <div id="teacherModBar" style="display:none;gap:6px;flex-wrap:wrap;">
+            <button class="mini-btn warn" style="flex:1;padding:6px;" onclick="muteAllStudents()">🔇 كتم جميع الطلبة</button>
+            <button id="btnChatLock" class="mini-btn" style="flex:1;padding:6px;" onclick="toggleChatLock()">🔒 قفل الدردشة</button>
+          </div>
+          <div id="participantsList" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+
+        <!-- Chat -->
+        <div id="tab-chat" class="side-body">
+          <div id="chatLockedNotice" style="display:none;background:rgba(245,158,11,0.15);border:1px solid var(--warn);color:#FDE68A;border-radius:9px;padding:7px 10px;font-size:11.5px;font-weight:700;">
+            🔒 قام الأستاذ بقفل الدردشة مؤقتاً أثناء الشرح.
+          </div>
+          <div id="chatList" class="chat-list"></div>
+          <div class="chat-compose">
+            <input id="chatInput" class="chat-input" type="text" maxlength="500" placeholder="اكتب رسالتك أو سؤالك..." onkeydown="if(event.key==='Enter')sendChatMessage()" />
+            <button id="chatSendBtn" class="chat-send" onclick="sendChatMessage()">إرسال</button>
+          </div>
+        </div>
+
+        <!-- Polls -->
+        <div id="tab-polls" class="side-body">
+          <div id="pollCreator" class="poll-form" style="display:none;">
+            <div style="font-size:12px;font-weight:800;color:#D9F99D;">سؤال تفاعلي سريع لقياس الفهم</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="mini-btn ok" onclick="quickPresetPoll(1)">هل الشرح واضح؟</button>
+              <button class="mini-btn ok" onclick="quickPresetPoll(2)">جاهزون للتمرين؟</button>
+            </div>
+            <input id="pollQ" type="text" placeholder="اكتب سؤالك هنا..." maxlength="200" />
+            <input id="pollOpt1" type="text" placeholder="الخيار الأول" maxlength="100" />
+            <input id="pollOpt2" type="text" placeholder="الخيار الثاني" maxlength="100" />
+            <input id="pollOpt3" type="text" placeholder="الخيار الثالث (اختياري)" maxlength="100" />
+            <button class="chat-send" style="padding:7px;" onclick="submitCustomPoll()">نشر السؤال للطلبة</button>
+          </div>
+          <div id="pollsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Controls -->
+    <footer class="controls-bar">
+      <button id="btnMic" class="ctrl-btn off" onclick="toggleMic()">🎤 <span class="lbl">المايك</span></button>
+      <button id="btnCam" class="ctrl-btn off" onclick="toggleCam()">📷 <span class="lbl">الكاميرا</span></button>
+      <button id="btnScreen" class="ctrl-btn" style="display:none" onclick="toggleScreenShare()">🖥️ <span class="lbl">مشاركة الشاشة</span></button>
+      <button id="btnHand" class="ctrl-btn" style="display:none" onclick="toggleRaiseHand()">✋ <span class="lbl">رفع اليد</span></button>
+      <button id="btnRecord" class="ctrl-btn" style="display:none" onclick="toggleRecording()">⏺ <span class="lbl">تسجيل الدرس</span></button>
+      <button id="btnLeave" class="ctrl-btn leave" onclick="leaveRoom()">🚪 <span class="lbl">مغادرة</span></button>
+      <button id="btnEndAll" class="ctrl-btn end-all" style="display:none" onclick="endSessionForAll()">⛔ <span class="lbl">إنهاء الحصة للجميع</span></button>
+    </footer>
+  </div>
+
+  <!-- Hidden audio container -->
+  <div id="audioSink" style="display:none"></div>
+
+  <!-- Unlock audio button if autoplay blocked -->
+  <button id="audioUnlockBtn" class="audio-unlock" onclick="unlockRoomAudio()">🔊 اضغط هنا لتفعيل صوت الحصة</button>
+
+  <!-- Toast container -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <!-- Status / Error / Ended Overlay -->
+  <div id="statusOverlay" class="overlay">
+    <div class="overlay-card">
+      <div id="ovIcon" style="font-size:40px;margin-bottom:8px;">🎓</div>
+      <h2 id="ovTitle">جاري تهيئة الفصل الافتراضي...</h2>
+      <p id="ovDesc">يرجى الانتظار لحظات بينما يتم ربطك بغرفة البث المباشر.</p>
+      <button id="ovActionBtn" class="primary-cta" style="display:none" onclick="closeToApp()">العودة للتطبيق</button>
+    </div>
+  </div>
+
+  <!-- WebRTC Client SDK (primary + fallback CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"
+          onerror="var s=document.createElement('script');s.src='https://unpkg.com/livekit-client@2/dist/livekit-client.umd.min.js';document.head.appendChild(s);"></script>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONFIG BOOTSTRAP (from URL hash fragment -> immediately wiped)
+    // =========================================================================
+    let CFG = null;
+    let room = null;
+    let isTeacher = false;
+    let micOn = false;
+    let camOn = false;
+    let screenOn = false;
+    let handRaised = false;
+    let chatLocked = false;
+    let activeSideTab = 'participants';
+    let stageMode = 'video';
+    let pinnedIdentity = null;
+
+    let sessionStartMs = Date.now();
+    let clockInterval = null;
+    let heartbeatInterval = null;
+    let pendingHandRaises = 0;
+    let pendingMicTurns = 0;
+    let pendingWbTurns = 0;
+
+    // Participants raised hands & whiteboard permissions
+    const raisedHands = new Set();
+    let wbAllowedIds = new Set();
+    const seenMsgIds = new Set();
+    let pollsState = [];
+    let chatUnread = 0;
+
+    // Recording state
+    let isRecording = false;
+    let recordingMode = null; // 'cloud_egress' | 'local_browser'
+    let recStartMs = 0;
+    let recTimerInterval = null;
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recStreamsToStop = [];
+
+    function decodeConfigFromHash() {
+      const hash = window.location.hash || '';
+      const m = hash.match(/cfg=([^&]+)/);
+      if (!m || !m[1]) return null;
+      try {
+        const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+        const padded = b64 + '==='.slice((b64.length + 3) % 4);
+        const bin = atob(padded);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const jsonStr = new TextDecoder('utf-8').decode(bytes);
+        // Immediately wipe sensitive token from URL bar/history
+        try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        console.error('cfg decode err', e);
+        return null;
+      }
+    }
+
+    function showToast(msg, ms = 3200) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.remove(); }, ms);
+    }
+
+    function setOverlay(visible, icon, title, desc, showBackBtn) {
+      const ov = document.getElementById('statusOverlay');
+      ov.classList.toggle('hidden', !visible);
+      if (icon) document.getElementById('ovIcon').textContent = icon;
+      if (title) document.getElementById('ovTitle').textContent = title;
+      if (desc) document.getElementById('ovDesc').textContent = desc;
+      document.getElementById('ovActionBtn').style.display = showBackBtn ? 'inline-block' : 'none';
+    }
+
+    function closeToApp() {
+      try { if (room) room.disconnect(); } catch (_) {}
+      window.location.href = 'nawatuk://vc-closed';
+    }
+
+    // =========================================================================
+    // 2. GATEWAY API CLIENT (uses short-lived HMAC room_ticket only)
+    // =========================================================================
+    async function callGateway(action, payload = {}, keepalive = false) {
+      if (!CFG || !CFG.gateway_url || !CFG.room_ticket) return { ok: false };
+      try {
+        const res = await fetch(CFG.gateway_url, {
+          method: 'POST',
+          keepalive,
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': CFG.anon_key || '',
+            'x-vc-ticket': CFG.room_ticket,
+          },
+          body: JSON.stringify({ action, ...payload }),
+        });
+        return await res.json();
+      } catch (e) {
+        return { ok: false, message: 'تعذر الاتصال بالخادم.' };
+      }
+    }
+
+    function broadcastData(obj, reliable = true) {
+      if (!room || !room.localParticipant) return;
+      try {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        room.localParticipant.publishData(bytes, { reliable });
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 3. UI CONTROLS & LAYOUT
+    // =========================================================================
+    function setStageMode(mode, fromRemote = false) {
+      stageMode = mode;
+      document.getElementById('videoStage').classList.toggle('hidden', mode === 'wb');
+      document.getElementById('wbStage').classList.toggle('active', mode === 'wb');
+      document.getElementById('btnModeVideo').classList.toggle('active', mode === 'video');
+      document.getElementById('btnModeWb').classList.toggle('active', mode === 'wb');
+      if (mode === 'wb') {
+        requestAnimationFrame(() => { wbResize(); wbRender(); });
+      }
+      if (isTeacher && !fromRemote) {
+        broadcastData({ type: 'stage_mode', mode });
+      }
+    }
+
+    function toggleSidePanel() {
+      const panel = document.getElementById('sidePanel');
+      panel.classList.toggle('collapsed');
+      if (stageMode === 'wb') setTimeout(() => { wbResize(); wbRender(); }, 60);
+    }
+
+    function switchSideTab(tab, btn) {
+      activeSideTab = tab;
+      document.querySelectorAll('.side-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.side-body').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'chat') {
+        chatUnread = 0;
+        updateUnreadBadge();
+        const cl = document.getElementById('chatList');
+        cl.scrollTop = cl.scrollHeight;
+      }
+    }
+
+    function updateUnreadBadge() {
+      const el = document.getElementById('chatUnreadBadge');
+      el.style.display = chatUnread > 0 ? 'inline-block' : 'none';
+      el.textContent = String(chatUnread);
+    }
+
+    function applyChatLockUi() {
+      const lockedForMe = chatLocked && !isTeacher;
+      document.getElementById('chatLockedNotice').style.display = chatLocked ? 'block' : 'none';
+      const inp = document.getElementById('chatInput');
+      const btn = document.getElementById('chatSendBtn');
+      inp.disabled = lockedForMe;
+      btn.disabled = lockedForMe;
+      inp.placeholder = lockedForMe ? 'الدردشة مقفلة مؤقتاً من قِبل الأستاذ' : 'اكتب رسالتك أو سؤالك...';
+      const lockBtn = document.getElementById('btnChatLock');
+      if (lockBtn) lockBtn.textContent = chatLocked ? '🔓 فتح الدردشة' : '🔒 قفل الدردشة';
+    }
+
+    // =========================================================================
+    // 4. WEBRTC ROOM ENGINE
+    // =========================================================================
+    function waitForSdk(timeoutMs = 8000) {
+      return new Promise((resolve, reject) => {
+        const start = Date.now();
+        (function check() {
+          if (window.LivekitClient && window.LivekitClient.Room) return resolve(window.LivekitClient);
+          if (Date.now() - start > timeoutMs) return reject(new Error('SDK timeout'));
+          setTimeout(check, 120);
+        })();
+      });
+    }
+
+    function parseRole(participant) {
+      try {
+        const meta = JSON.parse(participant.metadata || '{}');
+        if (meta && meta.role) return meta.role;
+      } catch (_) {}
+      return (participant.identity || '').startsWith('t:') ? 'teacher' : 'student';
+    }
+
+    function getAllParticipants() {
+      if (!room) return [];
+      const arr = [room.localParticipant];
+      room.remoteParticipants.forEach(p => arr.push(p));
+      return arr;
+    }
+
+    function getTrack(participant, source) {
+      if (!participant) return null;
+      const pub = participant.getTrackPublication(source);
+      if (pub && pub.track && !pub.isMuted) return pub.track;
+      return null;
+    }
+
+    function renderVideoStage() {
+      if (!room || !window.LivekitClient) return;
+      const LK = window.LivekitClient;
+      const all = getAllParticipants();
+      document.getElementById('countChip').textContent = '👥 ' + all.length;
+
+      // Choose spotlight: 1) Active screen share, 2) Pinned participant, 3) Teacher, 4) Local
+      let spotParticipant = null;
+      let spotTrack = null;
+      let spotLabel = '';
+      let isScreen = false;
+
+      for (const p of all) {
+        const st = getTrack(p, LK.Track.Source.ScreenShare);
+        if (st) {
+          spotParticipant = p;
+          spotTrack = st;
+          spotLabel = '🖥️ مشاركة شاشة: ' + (p.name || 'الأستاذ');
+          isScreen = true;
+          break;
+        }
+      }
+      if (!spotParticipant && pinnedIdentity) {
+        spotParticipant = all.find(p => p.identity === pinnedIdentity) || null;
+      }
+      if (!spotParticipant) {
+        spotParticipant = all.find(p => parseRole(p) === 'teacher') || room.localParticipant;
+      }
+      if (!spotTrack && spotParticipant) {
+        spotTrack = getTrack(spotParticipant, LK.Track.Source.Camera);
+        const roleTag = parseRole(spotParticipant) === 'teacher' ? 'الأستاذ: ' : '';
+        spotLabel = roleTag + (spotParticipant.name || 'مشارك');
+      }
+
+      const box = document.getElementById('spotlightBox');
+      box.innerHTML = '';
+      box.classList.toggle('cover', !isScreen);
+
+      if (spotTrack) {
+        const vid = spotTrack.attach();
+        vid.playsInline = true;
+        vid.autoplay = true;
+        if (spotParticipant === room.localParticipant) vid.muted = true;
+        box.appendChild(vid);
+      } else {
+        const name = spotParticipant ? (spotParticipant.name || 'الأستاذ') : 'الفصل الافتراضي';
+        const initial = name.trim().charAt(0) || '🎓';
+        const ph = document.createElement('div');
+        ph.className = 'avatar-placeholder';
+        ph.innerHTML = `<div class="avatar-circle">${escapeHtml(initial)}</div>
+          <div style="font-size:16px;font-weight:800;">${escapeHtml(name)}</div>
+          <div style="font-size:12px;color:#94A3B8;">${parseRole(spotParticipant) === 'teacher' ? 'البث الصوتي نشط — الكاميرا مغلقة' : 'مشارك في الحصة'}</div>`;
+        box.appendChild(ph);
+      }
+
+      const lbl = document.createElement('div');
+      lbl.className = 'spotlight-label';
+      lbl.textContent = spotLabel || 'الفصل الافتراضي';
+      box.appendChild(lbl);
+
+      // Render filmstrip tiles for remaining participants (or all when screen-sharing)
+      const strip = document.getElementById('filmstrip');
+      strip.innerHTML = '';
+      const others = isScreen ? all : all.filter(p => p !== spotParticipant);
+      for (const p of others) {
+        const tile = document.createElement('div');
+        tile.className = 'tile' + (p.isSpeaking ? ' speaking' : '') + (raisedHands.has(p.identity) ? ' hand-up' : '');
+        tile.onclick = () => { pinnedIdentity = p.identity; renderVideoStage(); };
+
+        const cam = getTrack(p, LK.Track.Source.Camera);
+        if (cam) {
+          const v = cam.attach();
+          v.playsInline = true;
+          v.autoplay = true;
+          if (p === room.localParticipant) v.muted = true;
+          tile.appendChild(v);
+        } else {
+          const av = document.createElement('div');
+          av.className = 'tile-avatar';
+          av.textContent = (p.name || 'ط').trim().charAt(0);
+          tile.appendChild(av);
+        }
+
+        if (raisedHands.has(p.identity)) {
+          const hb = document.createElement('div');
+          hb.className = 'hand-badge';
+          hb.textContent = '✋ يرفع يده';
+          tile.appendChild(hb);
+        }
+
+        const micTrack = getTrack(p, LK.Track.Source.Microphone);
+        const ft = document.createElement('div');
+        ft.className = 'tile-footer';
+        ft.innerHTML = `<span class="tile-name">${escapeHtml(p.name || 'مشارك')}</span><span>${micTrack ? '🎤' : '🔇'}</span>`;
+        tile.appendChild(ft);
+        strip.appendChild(tile);
+      }
+
+      renderParticipantsList();
+    }
+
+    function renderParticipantsList() {
+      const list = document.getElementById('participantsList');
+      list.innerHTML = '';
+      const all = getAllParticipants();
+
+      // Sort: Teachers first, then raised hands, then alphabetical
+      all.sort((a, b) => {
+        const ra = parseRole(a) === 'teacher' ? 0 : 1;
+        const rb = parseRole(b) === 'teacher' ? 0 : 1;
+        if (ra !== rb) return ra - rb;
+        const ha = raisedHands.has(a.identity) ? 0 : 1;
+        const hb = raisedHands.has(b.identity) ? 0 : 1;
+        if (ha !== hb) return ha - hb;
+        return (a.name || '').localeCompare(b.name || '', 'ar');
+      });
+
+      const badge = document.getElementById('handCntBadge');
+      badge.style.display = raisedHands.size > 0 ? 'inline-block' : 'none';
+      badge.textContent = String(raisedHands.size);
+
+      const LK = window.LivekitClient;
+      for (const p of all) {
+        const role = parseRole(p);
+        const isMe = p === room.localParticipant;
+        const isHand = raisedHands.has(p.identity);
+        const hasMic = LK ? Boolean(getTrack(p, LK.Track.Source.Microphone)) : false;
+        const canWb = wbAllowedIds.has(p.identity);
+
+        const row = document.createElement('div');
+        row.className = 'part-row' + (isHand ? ' raised' : '');
+        const top = document.createElement('div');
+        top.className = 'part-top';
+        top.innerHTML = `<div class="part-name">
+            <span>${hasMic ? '🎤' : '🔇'}</span>
+            <span>${escapeHtml(p.name || 'مشارك')}${isMe ? ' (أنت)' : ''}</span>
+            ${role === 'teacher' ? '<span class="role-tag">الأستاذ</span>' : ''}
+            ${isHand ? '<span style="color:#FCD34D;font-size:11px;">✋</span>' : ''}
+          </div>`;
+        row.appendChild(top);
+
+        if (isTeacher && !isMe && role !== 'teacher') {
+          const acts = document.createElement('div');
+          acts.className = 'part-actions';
+          acts.innerHTML = `
+            <button class="mini-btn ok" onclick="moderateStudent('${escapeAttr(p.identity)}','allow_speak')">🎤 فتح المايك</button>
+            <button class="mini-btn warn" onclick="moderateStudent('${escapeAttr(p.identity)}','mute_student')">🔇 كتم</button>
+            <button class="mini-btn ${canWb ? 'ok' : ''}" onclick="toggleStudentWb('${escapeAttr(p.identity)}')">${canWb ? '✏️ إيقاف السبورة' : '✏️ إذن السبورة'}</button>
+            <button class="mini-btn danger" onclick="moderateStudent('${escapeAttr(p.identity)}','kick')">⛔ إخراج</button>
+          `;
+          row.appendChild(acts);
+        }
+        list.appendChild(row);
+      }
+    }
+
+    async function moderateStudent(identity, modAction) {
+      if (modAction === 'kick' && !confirm('هل أنت متأكد من إخراج هذا الطالب من غرفة الحصة؟')) return;
+      const res = await callGateway('moderate_participant', { target_identity: identity, mod_action: modAction });
+      if (res.ok) {
+        if (modAction === 'allow_speak') raisedHands.delete(identity);
+        broadcastData({ type: 'mod_notice', target: identity, kind: modAction });
+        showToast(res.message || 'تم تطبيق الإجراء بنجاح.');
+        renderParticipantsList();
+      } else {
+        showToast(res.message || 'تعذر تنفيذ الإجراء.');
+      }
+    }
+
+    async function muteAllStudents() {
+      const remotes = [];
+      room.remoteParticipants.forEach(p => { if (parseRole(p) !== 'teacher') remotes.push(p); });
+      for (const p of remotes) {
+        await callGateway('moderate_participant', { target_identity: p.identity, mod_action: 'mute_student' });
+      }
+      broadcastData({ type: 'mod_notice', target: '*', kind: 'mute_student' });
+      showToast('تم كتم مايكروفون جميع الطلبة بنجاح.');
+    }
+
+    function toggleStudentWb(identity) {
+      if (wbAllowedIds.has(identity)) wbAllowedIds.delete(identity);
+      else wbAllowedIds.add(identity);
+      broadcastData({ type: 'wb_perm', allowedIds: Array.from(wbAllowedIds) });
+      renderParticipantsList();
+      showToast(wbAllowedIds.has(identity) ? 'تم منح الطالب صلاحية الكتابة على السبورة.' : 'تم إلغاء صلاحية السبورة للطالب.');
+    }
+
+    async function toggleMic() {
+      if (!room) return;
+      try {
+        const next = !micOn;
+        await room.localParticipant.setMicrophoneEnabled(next);
+        micOn = next;
+        if (!isTeacher && micOn) pendingMicTurns++;
+        updateMediaButtons();
+        renderVideoStage();
+      } catch (e) {
+        showToast('تعذر تشغيل المايكروفون — تحقق من الإذن أو اطلب من الأستاذ فتح المايك لك.');
+      }
+    }
+
+    async function toggleCam() {
+      if (!room) return;
+      try {
+        const next = !camOn;
+        await room.localParticipant.setCameraEnabled(next);
+        camOn = next;
+        updateMediaButtons();
+        renderVideoStage();
+      } catch (e) {
+        showToast('تعذر تشغيل الكاميرا — تأكد من توصيل الكاميرا ومنح الصلاحية.');
+      }
+    }
+
+    async function toggleScreenShare() {
+      if (!room || !isTeacher) return;
+      try {
+        const next = !screenOn;
+        await room.localParticipant.setScreenShareEnabled(next, { audio: true });
+        screenOn = next;
+        if (screenOn) setStageMode('video');
+        updateMediaButtons();
+        renderVideoStage();
+      } catch (e) {
+        showToast('تم إلغاء مشاركة الشاشة أو غير مدعومة على هذا الجهاز.');
+      }
+    }
+
+    function toggleRaiseHand() {
+      if (!room) return;
+      handRaised = !handRaised;
+      if (handRaised) {
+        raisedHands.add(room.localParticipant.identity);
+        pendingHandRaises++;
+        showToast('تم رفع يدك — سيلاحظ الأستاذ طلبك للمشاركة.');
+      } else {
+        raisedHands.delete(room.localParticipant.identity);
+      }
+      broadcastData({ type: 'hand', identity: room.localParticipant.identity, name: CFG.participant_name, raised: handRaised });
+      updateMediaButtons();
+      renderVideoStage();
+    }
+
+    function updateMediaButtons() {
+      const bm = document.getElementById('btnMic');
+      bm.className = 'ctrl-btn ' + (micOn ? 'on' : 'off');
+      bm.innerHTML = (micOn ? '🎤' : '🔇') + ' <span class="lbl">' + (micOn ? 'المايك مفتوح' : 'المايك مغلق') + '</span>';
+
+      const bc = document.getElementById('btnCam');
+      bc.className = 'ctrl-btn ' + (camOn ? 'on' : 'off');
+      bc.innerHTML = '📷 <span class="lbl">' + (camOn ? 'الكاميرا تعمل' : 'الكاميرا مغلقة') + '</span>';
+
+      const bs = document.getElementById('btnScreen');
+      bs.className = 'ctrl-btn ' + (screenOn ? 'on' : '');
+      bs.innerHTML = '🖥️ <span class="lbl">' + (screenOn ? 'إيقاف المشاركة' : 'مشاركة الشاشة') + '</span>';
+
+      const bh = document.getElementById('btnHand');
+      bh.className = 'ctrl-btn ' + (handRaised ? 'warn-on' : '');
+      bh.innerHTML = '✋ <span class="lbl">' + (handRaised ? 'إنزال اليد' : 'رفع اليد') + '</span>';
+    }
+
+    async function unlockRoomAudio() {
+      if (!room) return;
+      try {
+        await room.startAudio();
+        document.getElementById('audioUnlockBtn').classList.remove('show');
+        showToast('تم تفعيل صوت الفصل الافتراضي.');
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 5. CHAT & QUICK POLLS
+    // =========================================================================
+    function appendChatMessage(item) {
+      if (!item || (item.id && seenMsgIds.has(item.id))) return;
+      if (item.id) seenMsgIds.add(item.id);
+      const list = document.getElementById('chatList');
+      const div = document.createElement('div');
+      div.className = 'msg' + (item.sender_role === 'teacher' ? ' teacher' : '');
+      const t = item.created_at ? new Date(item.created_at).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) : '';
+      div.innerHTML = `<div class="msg-head"><span class="msg-sender">${escapeHtml(item.sender_name || 'مشارك')}${item.sender_role === 'teacher' ? ' (الأستاذ)' : ''}</span><span>${escapeHtml(t)}</span></div>
+        <div>${escapeHtml(item.body || '')}</div>`;
+      list.appendChild(div);
+      list.scrollTop = list.scrollHeight;
+      if (activeSideTab !== 'chat') {
+        chatUnread++;
+        updateUnreadBadge();
+      }
+    }
+
+    async function sendChatMessage() {
+      const inp = document.getElementById('chatInput');
+      const text = (inp.value || '').trim();
+      if (!text) return;
+      inp.value = '';
+      const res = await callGateway('send_message', { body: text });
+      if (res.ok && res.message_item) {
+        appendChatMessage(res.message_item);
+        broadcastData({ type: 'chat', item: res.message_item });
+      } else {
+        showToast(res.message || 'تعذر إرسال الرسالة.');
+      }
+    }
+
+    async function toggleChatLock() {
+      if (!isTeacher) return;
+      const next = !chatLocked;
+      const res = await callGateway('toggle_chat_lock', { chat_locked: next });
+      if (res.ok) {
+        chatLocked = next;
+        applyChatLockUi();
+        broadcastData({ type: 'chat_lock', locked: chatLocked });
+        showToast(chatLocked ? 'تم قفل الدردشة عن الطلبة.' : 'تم فتح الدردشة للطلبة.');
+      }
+    }
+
+    function renderPolls() {
+      const list = document.getElementById('pollsList');
+      list.innerHTML = '';
+      const activeCount = pollsState.filter(p => !p.is_closed).length;
+      const pb = document.getElementById('pollBadge');
+      pb.style.display = activeCount > 0 ? 'inline-block' : 'none';
+      pb.textContent = String(activeCount);
+
+      if (pollsState.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:#94A3B8;font-size:12px;padding:18px;">لا توجد أسئلة تفاعلية بعد في هذه الحصة.</div>';
+        return;
+      }
+
+      for (const p of pollsState) {
+        const card = document.createElement('div');
+        card.className = 'poll-card';
+        const total = Math.max(0, Number(p.total_votes || 0));
+        let html = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div class="poll-q">${escapeHtml(p.question)}</div>
+            <span style="font-size:10.5px;color:${p.is_closed ? '#94A3B8' : '#34D399'};font-weight:800;">${p.is_closed ? 'مغلق' : 'مفتوح'}</span>
+          </div>`;
+
+        (p.options || []).forEach((opt, idx) => {
+          const cnt = (p.counts && p.counts[idx]) ? Number(p.counts[idx]) : 0;
+          const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+          const voted = p.my_vote === idx;
+          html += `<div class="poll-opt ${voted ? 'voted' : ''}" onclick="votePoll('${escapeAttr(p.id)}', ${idx})">
+              <div class="poll-bar" style="width:${pct}%"></div>
+              <span>${voted ? '✅ ' : ''}${escapeHtml(opt)}</span>
+              <span>${pct}% (${cnt})</span>
+            </div>`;
+        });
+
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94A3B8;">
+            <span>إجمالي المشاركين: ${total}</span>
+            ${isTeacher && !p.is_closed ? `<button class="mini-btn danger" onclick="closePoll('${escapeAttr(p.id)}')">إغلاق السؤال</button>` : ''}
+          </div>`;
+        card.innerHTML = html;
+        list.appendChild(card);
+      }
+    }
+
+    async function quickPresetPoll(kind) {
+      const q = kind === 1 ? 'هل الشرح واضح ومفهوم حتى الآن؟' : 'هل أنتم مستعدون لحل التمرين التطبيقي؟';
+      const opts = kind === 1 ? ['نعم، واضح تماماً ✅', 'أحتاج إعادة سريعة 🔁', 'عندي سؤال ✋'] : ['نعم جاهز 🚀', 'أحتاج دقيقة إضافية ⏳'];
+      await publishPoll(q, opts);
+    }
+
+    async function submitCustomPoll() {
+      const q = (document.getElementById('pollQ').value || '').trim();
+      const o1 = (document.getElementById('pollOpt1').value || '').trim();
+      const o2 = (document.getElementById('pollOpt2').value || '').trim();
+      const o3 = (document.getElementById('pollOpt3').value || '').trim();
+      const opts = [o1, o2, o3].filter(Boolean);
+      if (q.length < 3 || opts.length < 2) {
+        showToast('اكتب السؤال مع خيارين على الأقل.');
+        return;
+      }
+      const ok = await publishPoll(q, opts);
+      if (ok) {
+        document.getElementById('pollQ').value = '';
+        document.getElementById('pollOpt1').value = '';
+        document.getElementById('pollOpt2').value = '';
+        document.getElementById('pollOpt3').value = '';
+      }
+    }
+
+    async function publishPoll(question, options) {
+      const res = await callGateway('create_poll', { question, options });
+      if (res.ok && res.poll) {
+        pollsState.unshift(res.poll);
+        renderPolls();
+        broadcastData({ type: 'poll_new', poll: res.poll });
+        showToast('تم إرسال السؤال التفاعلي لجميع الطلبة.');
+        return true;
+      }
+      showToast(res.message || 'تعذر إنشاء السؤال.');
+      return false;
+    }
+
+    async function votePoll(pollId, idx) {
+      if (isTeacher) return;
+      const poll = pollsState.find(p => p.id === pollId);
+      if (!poll || poll.is_closed) return;
+      const res = await callGateway('vote_poll', { poll_id: pollId, option_index: idx });
+      if (res.ok) {
+        poll.counts = res.counts;
+        poll.total_votes = res.total_votes;
+        poll.my_vote = idx;
+        renderPolls();
+        broadcastData({ type: 'poll_update', poll_id: pollId, counts: res.counts, total_votes: res.total_votes });
+        showToast('تم تسجيل مشاركتك بنجاح!');
+      } else {
+        showToast(res.message || 'تعذر تسجيل إجابتك.');
+      }
+    }
+
+    async function closePoll(pollId) {
+      const res = await callGateway('close_poll', { poll_id: pollId });
+      if (res.ok) {
+        const p = pollsState.find(x => x.id === pollId);
+        if (p) p.is_closed = true;
+        renderPolls();
+        broadcastData({ type: 'poll_close', poll_id: pollId });
+      }
+    }
+
+    // =========================================================================
+    // 6. REAL-TIME SYNCED INTERACTIVE WHITEBOARD (Normalized 0..1 coords)
+    // =========================================================================
+    const wbCanvas = document.getElementById('wbCanvas');
+    const wbCtx = wbCanvas.getContext('2d');
+    let wbPages = [{ bg: 'blank', ops: [] }]; // bg: 'blank' | 'ruled' | 'grid'
+    let wbPageIdx = 0;
+    let wbTool = 'pen';
+    let wbColor = '#111827';
+    let wbSize = 3;
+    let wbDrawing = false;
+    let wbCurrentOp = null;
+    let wbSaveTimer = null;
+
+    function wbCanDraw() {
+      if (isTeacher) return true;
+      return room && room.localParticipant && wbAllowedIds.has(room.localParticipant.identity);
+    }
+
+    function updateWbPermissionUi() {
+      const can = wbCanDraw();
+      document.getElementById('wbReadonlyPill').style.display = can ? 'none' : 'block';
+      document.getElementById('wbTeacherTools').style.display = isTeacher ? 'inline-flex' : 'none';
+      wbCanvas.style.cursor = can ? 'crosshair' : 'default';
+    }
+
+    function wbResize() {
+      const rect = wbCanvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      wbCanvas.width = Math.round(rect.width * dpr);
+      wbCanvas.height = Math.round(rect.height * dpr);
+      wbCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function wbSetTool(tool, btn) {
+      wbTool = tool;
+      document.querySelectorAll('.wb-btn[data-tool]').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+    function wbSetColor(color, btn) {
+      wbColor = color;
+      document.querySelectorAll('.color-dot').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+    function wbSetSize(size, btn) {
+      wbSize = size;
+      document.querySelectorAll('.wb-btn[data-size]').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function wbUpdatePageIndicator() {
+      document.getElementById('wbPageIndicator').textContent = (wbPageIdx + 1) + ' / ' + wbPages.length;
+    }
+
+    function wbCycleBg() {
+      if (!isTeacher) return;
+      const cur = wbPages[wbPageIdx].bg || 'blank';
+      const next = cur === 'blank' ? 'ruled' : cur === 'ruled' ? 'grid' : 'blank';
+      wbPages[wbPageIdx].bg = next;
+      wbRender();
+      broadcastData({ type: 'wb_bg', page: wbPageIdx, bg: next });
+      wbScheduleSave();
+    }
+
+    function wbUndo() {
+      if (!isTeacher) return;
+      wbPages[wbPageIdx].ops.pop();
+      wbRender();
+      broadcastData({ type: 'wb_undo', page: wbPageIdx });
+      wbScheduleSave();
+    }
+
+    function wbClear() {
+      if (!isTeacher || !confirm('مسح محتوى الصفحة الحالية من السبورة؟')) return;
+      wbPages[wbPageIdx].ops = [];
+      wbRender();
+      broadcastData({ type: 'wb_clear', page: wbPageIdx });
+      wbScheduleSave();
+    }
+
+    function wbPrevPage() {
+      if (wbPageIdx > 0) {
+        wbPageIdx--;
+        wbUpdatePageIndicator();
+        wbRender();
+        if (isTeacher) broadcastData({ type: 'wb_page', page: wbPageIdx, total: wbPages.length });
+      }
+    }
+
+    function wbNextPage() {
+      if (wbPageIdx < wbPages.length - 1) {
+        wbPageIdx++;
+        wbUpdatePageIndicator();
+        wbRender();
+        if (isTeacher) broadcastData({ type: 'wb_page', page: wbPageIdx, total: wbPages.length });
+      }
+    }
+
+    function wbAddPage() {
+      if (!isTeacher || wbPages.length >= 12) return;
+      wbPages.push({ bg: 'blank', ops: [] });
+      wbPageIdx = wbPages.length - 1;
+      wbUpdatePageIndicator();
+      wbRender();
+      broadcastData({ type: 'wb_page', page: wbPageIdx, total: wbPages.length });
+      wbScheduleSave();
+    }
+
+    function wbExportPng() {
+      const a = document.createElement('a');
+      a.href = wbCanvas.toDataURL('image/png');
+      a.download = 'whiteboard-page-' + (wbPageIdx + 1) + '.png';
+      a.click();
+    }
+
+    function wbScheduleSave() {
+      if (!isTeacher) return;
+      clearTimeout(wbSaveTimer);
+      wbSaveTimer = setTimeout(() => {
+        const compact = wbPages.map(p => ({ bg: p.bg, ops: p.ops.slice(-180) }));
+        callGateway('save_whiteboard', { snapshot: { pageIdx: wbPageIdx, pages: compact } });
+      }, 2400);
+    }
+
+    function wbGetNormPos(ev) {
+      const rect = wbCanvas.getBoundingClientRect();
+      return [
+        Math.round(((ev.clientX - rect.left) / rect.width) * 10000) / 10000,
+        Math.round(((ev.clientY - rect.top) / rect.height) * 10000) / 10000,
+      ];
+    }
+
+    let wbPendingTextPos = null;
+
+    function wbCommitText() {
+      const inp = document.getElementById('wbTextInput');
+      const txt = (inp.value || '').trim();
+      document.getElementById('wbTextModal').style.display = 'none';
+      inp.value = '';
+      if (!txt || !wbPendingTextPos) { wbPendingTextPos = null; return; }
+      const [nx, ny] = wbPendingTextPos;
+      wbPendingTextPos = null;
+      const op = { t: 'text', c: wbColor, s: wbSize, x: nx, y: ny, text: txt.slice(0, 120) };
+      wbPages[wbPageIdx].ops.push(op);
+      wbRender();
+      broadcastData({ type: 'wb_op', page: wbPageIdx, op });
+      if (!isTeacher) pendingWbTurns++;
+      wbScheduleSave();
+    }
+
+    function wbCancelText() {
+      wbPendingTextPos = null;
+      document.getElementById('wbTextInput').value = '';
+      document.getElementById('wbTextModal').style.display = 'none';
+    }
+
+    wbCanvas.addEventListener('pointerdown', (ev) => {
+      if (!wbCanDraw()) return;
+      ev.preventDefault();
+      wbCanvas.setPointerCapture(ev.pointerId);
+      const [nx, ny] = wbGetNormPos(ev);
+
+      if (wbTool === 'text') {
+        wbPendingTextPos = [nx, ny];
+        const m = document.getElementById('wbTextModal');
+        m.style.display = 'flex';
+        setTimeout(() => document.getElementById('wbTextInput').focus(), 30);
+        return;
+      }
+
+      wbDrawing = true;
+      if (wbTool === 'pen' || wbTool === 'highlighter' || wbTool === 'eraser') {
+        wbCurrentOp = {
+          t: wbTool,
+          c: wbTool === 'eraser' ? '#FFFFFF' : wbColor,
+          s: wbTool === 'eraser' ? wbSize * 3.5 : wbTool === 'highlighter' ? wbSize * 3 : wbSize,
+          pts: [[nx, ny]],
+        };
+      } else {
+        wbCurrentOp = { t: wbTool, c: wbColor, s: wbSize, x1: nx, y1: ny, x2: nx, y2: ny };
+      }
+      wbRender();
+    });
+
+    wbCanvas.addEventListener('pointermove', (ev) => {
+      if (!wbDrawing || !wbCurrentOp) return;
+      ev.preventDefault();
+      const [nx, ny] = wbGetNormPos(ev);
+      if (wbCurrentOp.pts) {
+        const last = wbCurrentOp.pts[wbCurrentOp.pts.length - 1];
+        if (!last || Math.hypot(nx - last[0], ny - last[1]) > 0.0025) {
+          wbCurrentOp.pts.push([nx, ny]);
+        }
+      } else {
+        wbCurrentOp.x2 = nx;
+        wbCurrentOp.y2 = ny;
+      }
+      wbRender();
+    });
+
+    function wbFinishStroke() {
+      if (!wbDrawing || !wbCurrentOp) return;
+      wbDrawing = false;
+      const op = wbCurrentOp;
+      wbCurrentOp = null;
+      wbPages[wbPageIdx].ops.push(op);
+      if (wbPages[wbPageIdx].ops.length > 260) wbPages[wbPageIdx].ops.shift();
+      wbRender();
+      broadcastData({ type: 'wb_op', page: wbPageIdx, op });
+      if (!isTeacher) pendingWbTurns++;
+      wbScheduleSave();
+    }
+    wbCanvas.addEventListener('pointerup', wbFinishStroke);
+    wbCanvas.addEventListener('pointercancel', wbFinishStroke);
+
+    function wbDrawOp(op, w, h) {
+      wbCtx.save();
+      wbCtx.strokeStyle = op.c || '#111827';
+      wbCtx.fillStyle = op.c || '#111827';
+      wbCtx.lineWidth = op.s || 3;
+      wbCtx.lineCap = 'round';
+      wbCtx.lineJoin = 'round';
+      if (op.t === 'highlighter') wbCtx.globalAlpha = 0.34;
+
+      if (op.pts && op.pts.length > 0) {
+        wbCtx.beginPath();
+        wbCtx.moveTo(op.pts[0][0] * w, op.pts[0][1] * h);
+        for (let i = 1; i < op.pts.length; i++) {
+          wbCtx.lineTo(op.pts[i][0] * w, op.pts[i][1] * h);
+        }
+        if (op.pts.length === 1) wbCtx.lineTo(op.pts[0][0] * w + 0.5, op.pts[0][1] * h + 0.5);
+        wbCtx.stroke();
+      } else if (op.t === 'line' || op.t === 'arrow') {
+        const x1 = op.x1 * w, y1 = op.y1 * h, x2 = op.x2 * w, y2 = op.y2 * h;
+        wbCtx.beginPath();
+        wbCtx.moveTo(x1, y1);
+        wbCtx.lineTo(x2, y2);
+        wbCtx.stroke();
+        if (op.t === 'arrow') {
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const head = 12 + (op.s || 3);
+          wbCtx.beginPath();
+          wbCtx.moveTo(x2, y2);
+          wbCtx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+          wbCtx.moveTo(x2, y2);
+          wbCtx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+          wbCtx.stroke();
+        }
+      } else if (op.t === 'rect') {
+        wbCtx.strokeRect(op.x1 * w, op.y1 * h, (op.x2 - op.x1) * w, (op.y2 - op.y1) * h);
+      } else if (op.t === 'circle') {
+        const rx = Math.abs(op.x2 - op.x1) * w / 2;
+        const ry = Math.abs(op.y2 - op.y1) * h / 2;
+        const cx = ((op.x1 + op.x2) / 2) * w;
+        const cy = ((op.y1 + op.y2) / 2) * h;
+        wbCtx.beginPath();
+        wbCtx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+        wbCtx.stroke();
+      } else if (op.t === 'text' && op.text) {
+        wbCtx.font = `700 ${Math.max(16, (op.s || 3) * 4 + 12)}px Cairo, Tahoma, sans-serif`;
+        wbCtx.textAlign = 'right';
+        wbCtx.fillText(op.text, op.x * w, op.y * h);
+      }
+      wbCtx.restore();
+    }
+
+    function wbRender() {
+      const rect = wbCanvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      if (w < 10 || h < 10) return;
+
+      wbCtx.fillStyle = '#FFFFFF';
+      wbCtx.fillRect(0, 0, w, h);
+
+      const page = wbPages[wbPageIdx] || { bg: 'blank', ops: [] };
+      if (page.bg === 'ruled' || page.bg === 'grid') {
+        wbCtx.save();
+        wbCtx.strokeStyle = '#E2E8F0';
+        wbCtx.lineWidth = 1;
+        const step = 30;
+        for (let y = step; y < h; y += step) {
+          wbCtx.beginPath(); wbCtx.moveTo(0, y); wbCtx.lineTo(w, y); wbCtx.stroke();
+        }
+        if (page.bg === 'grid') {
+          for (let x = step; x < w; x += step) {
+            wbCtx.beginPath(); wbCtx.moveTo(x, 0); wbCtx.lineTo(x, h); wbCtx.stroke();
+          }
+        }
+        wbCtx.restore();
+      }
+
+      for (const op of page.ops) wbDrawOp(op, w, h);
+      if (wbCurrentOp) wbDrawOp(wbCurrentOp, w, h);
+    }
+
+    window.addEventListener('resize', () => {
+      if (stageMode === 'wb') { wbResize(); wbRender(); }
+    });
+
+    // =========================================================================
+    // 7. DUAL MP4 RECORDING (Cloud Egress OR Local MediaRecorder -> R2)
+    // =========================================================================
+    function updateRecUi() {
+      const btn = document.getElementById('btnRecord');
+      const badge = document.getElementById('recBadge');
+      btn.className = 'ctrl-btn ' + (isRecording ? 'rec-on' : '');
+      btn.innerHTML = isRecording ? '⏹ <span class="lbl">إيقاف التسجيل</span>' : '⏺ <span class="lbl">تسجيل الدرس</span>';
+      badge.classList.toggle('active', isRecording);
+    }
+
+    async function toggleRecording() {
+      if (!isTeacher) return;
+      if (!isRecording) {
+        const res = await callGateway('start_recording');
+        if (!res.ok) {
+          showToast(res.message || 'تعذر بدء التسجيل.');
+          return;
+        }
+        recordingMode = res.mode || 'local_browser';
+        if (recordingMode === 'cloud_egress') {
+          startRecTimer();
+          showToast(res.message || 'بدأ التسجيل السحابي بصيغة MP4.');
+          return;
+        }
+        // Local browser recording -> auto upload to R2
+        try {
+          await startLocalMediaRecorder();
+          startRecTimer();
+          showToast('بدأ تسجيل الدرس — سيُرفع تلقائياً للأرشيف عند الإيقاف.');
+        } catch (e) {
+          showToast('تعذر بدء التسجيل المحلي (تأكد من موافقة مشاركة الشاشة أو المايك).');
+          recordingMode = null;
+        }
+      } else {
+        stopRecTimer();
+        if (recordingMode === 'cloud_egress') {
+          const res = await callGateway('stop_recording');
+          showToast(res.message || 'تم إيقاف التسجيل وحفظه في الأرشيف.');
+        } else if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          showToast('جاري تجهيز ورفع تسجيل الدرس إلى الأرشيف...');
+          mediaRecorder.stop();
+        }
+        recordingMode = null;
+      }
+    }
+
+    function startRecTimer() {
+      isRecording = true;
+      recStartMs = Date.now();
+      updateRecUi();
+      recTimerInterval = setInterval(() => {
+        const sec = Math.floor((Date.now() - recStartMs) / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        document.getElementById('recTimer').textContent = 'تسجيل ' + mm + ':' + ss;
+      }, 1000);
+    }
+
+    function stopRecTimer() {
+      isRecording = false;
+      clearInterval(recTimerInterval);
+      updateRecUi();
+    }
+
+    async function startLocalMediaRecorder() {
+      recChunks = [];
+      recStreamsToStop = [];
+      let videoStream = null;
+
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function') {
+        try {
+          videoStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: true });
+          recStreamsToStop.push(videoStream);
+        } catch (_) {
+          videoStream = null;
+        }
+      }
+      if (!videoStream) {
+        // Fallback: capture interactive whiteboard canvas
+        setStageMode('wb');
+        wbResize();
+        wbRender();
+        videoStream = wbCanvas.captureStream(15);
+      }
+
+      const tracks = [...videoStream.getVideoTracks()];
+      const audioTracks = [...videoStream.getAudioTracks()];
+      if (audioTracks.length === 0 && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recStreamsToStop.push(micStream);
+          micStream.getAudioTracks().forEach(t => audioTracks.push(t));
+        } catch (_) {}
+      }
+      audioTracks.forEach(t => tracks.push(t));
+
+      const combined = new MediaStream(tracks);
+      const candidates = [
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp8,opus',
+        'video/webm',
+      ];
+      let mime = '';
+      for (const c of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) { mime = c; break; }
+      }
+      mediaRecorder = new MediaRecorder(combined, mime ? { mimeType: mime, videoBitsPerSecond: 900000 } : undefined);
+      mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recChunks.push(ev.data); };
+      mediaRecorder.onstop = async () => {
+        recStreamsToStop.forEach(s => s.getTracks().forEach(t => t.stop()));
+        recStreamsToStop = [];
+        const durationSec = Math.max(1, Math.round((Date.now() - recStartMs) / 1000));
+        const blobType = mime.startsWith('video/mp4') ? 'video/mp4' : 'video/webm';
+        const ext = blobType === 'video/mp4' ? 'mp4' : 'webm';
+        const blob = new Blob(recChunks, { type: blobType });
+        recChunks = [];
+        if (blob.size < 1024) {
+          showToast('التسجيل قصير جداً ولم يتم رفعه.');
+          return;
+        }
+        await uploadRecordingBlob(blob, ext, durationSec);
+      };
+      mediaRecorder.start(2000);
+    }
+
+    async function uploadRecordingBlob(blob, ext, durationSec) {
+      if (!CFG || !CFG.upload_url) return;
+      try {
+        const fd = new FormData();
+        fd.append('session_id', CFG.session.id);
+        fd.append('duration_sec', String(durationSec));
+        fd.append('file', blob, `lesson.${ext}`);
+        const res = await fetch(CFG.upload_url, {
+          method: 'POST',
+          headers: {
+            'apikey': CFG.anon_key || '',
+            'x-vc-ticket': CFG.room_ticket,
+          },
+          body: fd,
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          showToast(data.message || 'تم رفع تسجيل الدرس وحفظه في الأرشيف بنجاح!', 5000);
+        } else {
+          showToast((data && data.message) || 'تعذر رفع تسجيل الدرس.');
+        }
+      } catch (e) {
+        showToast('حدث خطأ في الاتصال أثناء رفع التسجيل.');
+      }
+    }
+
+    // =========================================================================
+    // 8. DATA CHANNEL HANDLER & ROOM LIFECYCLE
+    // =========================================================================
+    function handleIncomingData(payload) {
+      let msg;
+      try { msg = JSON.parse(new TextDecoder().decode(payload)); } catch (_) { return; }
+      if (!msg || !msg.type) return;
+
+      switch (msg.type) {
+        case 'chat':
+          appendChatMessage(msg.item);
+          break;
+        case 'chat_lock':
+          chatLocked = Boolean(msg.locked);
+          applyChatLockUi();
+          showToast(chatLocked ? 'قام الأستاذ بقفل الدردشة مؤقتاً.' : 'تم فتح الدردشة.');
+          break;
+        case 'hand':
+          if (msg.raised) {
+            raisedHands.add(msg.identity);
+            if (isTeacher) showToast('✋ رفع الطالب ' + (msg.name || '') + ' يده للمشاركة.');
+          } else {
+            raisedHands.delete(msg.identity);
+          }
+          renderVideoStage();
+          break;
+        case 'mod_notice':
+          if (!isTeacher && (msg.target === '*' || msg.target === CFG.participant_identity)) {
+            if (msg.kind === 'allow_speak') {
+              handRaised = false;
+              raisedHands.delete(CFG.participant_identity);
+              updateMediaButtons();
+              showToast('🎤 سمح لك الأستاذ بالتحدث الآن — اضغط على زر المايك للتكلم.', 4800);
+            } else if (msg.kind === 'mute_student') {
+              if (room && micOn) {
+                room.localParticipant.setMicrophoneEnabled(false).catch(() => {});
+                micOn = false;
+                updateMediaButtons();
+              }
+              showToast('🔇 قام الأستاذ بكتم المايكروفون.');
+            }
+          }
+          break;
+        case 'poll_new':
+          if (msg.poll && !pollsState.some(x => x.id === msg.poll.id)) {
+            pollsState.unshift({ ...msg.poll, my_vote: -1 });
+            renderPolls();
+            showToast('📊 سؤال تفاعلي جديد من الأستاذ — افتح تبويب «التفاعل» للإجابة!', 4500);
+          }
+          break;
+        case 'poll_update': {
+          const p = pollsState.find(x => x.id === msg.poll_id);
+          if (p) { p.counts = msg.counts; p.total_votes = msg.total_votes; renderPolls(); }
+          break;
+        }
+        case 'poll_close': {
+          const p = pollsState.find(x => x.id === msg.poll_id);
+          if (p) { p.is_closed = true; renderPolls(); }
+          break;
+        }
+        case 'stage_mode':
+          if (!isTeacher && (msg.mode === 'wb' || msg.mode === 'video')) {
+            setStageMode(msg.mode, true);
+          }
+          break;
+        case 'wb_perm':
+          wbAllowedIds = new Set(Array.isArray(msg.allowedIds) ? msg.allowedIds : []);
+          updateWbPermissionUi();
+          if (!isTeacher && wbAllowedIds.has(CFG.participant_identity)) {
+            showToast('✏️ منحك الأستاذ إذن الكتابة على السبورة التفاعلية!');
+          }
+          break;
+        case 'wb_op': {
+          const idx = Math.max(0, Number(msg.page || 0));
+          while (wbPages.length <= idx) wbPages.push({ bg: 'blank', ops: [] });
+          wbPages[idx].ops.push(msg.op);
+          if (idx === wbPageIdx) wbRender();
+          wbUpdatePageIndicator();
+          break;
+        }
+        case 'wb_bg': {
+          const idx = Math.max(0, Number(msg.page || 0));
+          while (wbPages.length <= idx) wbPages.push({ bg: 'blank', ops: [] });
+          wbPages[idx].bg = msg.bg || 'blank';
+          if (idx === wbPageIdx) wbRender();
+          break;
+        }
+        case 'wb_undo': {
+          const idx = Math.max(0, Number(msg.page || 0));
+          if (wbPages[idx]) wbPages[idx].ops.pop();
+          if (idx === wbPageIdx) wbRender();
+          break;
+        }
+        case 'wb_clear': {
+          const idx = Math.max(0, Number(msg.page || 0));
+          if (wbPages[idx]) wbPages[idx].ops = [];
+          if (idx === wbPageIdx) wbRender();
+          break;
+        }
+        case 'wb_page': {
+          const tot = Math.max(1, Number(msg.total || 1));
+          while (wbPages.length < tot) wbPages.push({ bg: 'blank', ops: [] });
+          wbPageIdx = Math.min(wbPages.length - 1, Math.max(0, Number(msg.page || 0)));
+          wbUpdatePageIndicator();
+          wbRender();
+          break;
+        }
+      }
+    }
+
+    async function leaveRoom() {
+      if (isRecording && !confirm('التسجيل قيد العمل — هل تريد المغادرة وإيقاف التسجيل؟')) return;
+      await sendHeartbeat(true);
+      closeToApp();
+    }
+
+    async function endSessionForAll() {
+      if (!isTeacher) return;
+      if (!confirm('سيتم إنهاء الحصة الافتراضية لجميع الطلبة وحفظ سجل الحضور والتفاعل نهائياً. هل تريد المتابعة؟')) return;
+      if (isRecording && mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        await new Promise(r => setTimeout(r, 1200));
+      }
+      await callGateway('room_end_session');
+      closeToApp();
+    }
+
+    async function sendHeartbeat(isLeaving = false) {
+      if (!CFG || isTeacher) return;
+      const payload = {
+        delta_seconds: isLeaving ? 10 : 30,
+        add_hand_raise: pendingHandRaises,
+        add_mic_turn: pendingMicTurns,
+        add_wb_turn: pendingWbTurns,
+        is_leaving: isLeaving,
+      };
+      pendingHandRaises = 0;
+      pendingMicTurns = 0;
+      pendingWbTurns = 0;
+      await callGateway('heartbeat', payload, isLeaving);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function escapeAttr(s) {
+      return String(s ?? '').replace(/['"\\]/g, '');
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP ENTRYPOINT
+    // =========================================================================
+    async function boot() {
+      CFG = decodeConfigFromHash();
+      if (!CFG || !CFG.ws_url || !CFG.livekit_token || !CFG.room_ticket) {
+        setOverlay(true, '🏫', 'بوابة الفصول الافتراضية — منظومة نواتك',
+          'يرجى الدخول إلى الحصة الافتراضية من داخل تطبيق «إدارتك» أو «مدرستك» لضمان التحقق الآمن من الهوية والشعبة.', false);
+        return;
+      }
+
+      isTeacher = CFG.role === 'teacher';
+      const sess = CFG.session || {};
+      document.getElementById('sessionTitle').textContent = sess.title || 'الفصل الافتراضي المباشر';
+      document.getElementById('sessionSub').textContent =
+        [sess.subject, sess.class_name, sess.teacher_name ? ('أ. ' + sess.teacher_name) : ''].filter(Boolean).join(' • ');
+
+      // Role-specific controls
+      document.getElementById('btnScreen').style.display = isTeacher ? 'inline-flex' : 'none';
+      document.getElementById('btnEndAll').style.display = isTeacher ? 'inline-flex' : 'none';
+      document.getElementById('btnRecord').style.display = (isTeacher && CFG.recording_enabled !== false) ? 'inline-flex' : 'none';
+      document.getElementById('btnHand').style.display = !isTeacher ? 'inline-flex' : 'none';
+      document.getElementById('teacherModBar').style.display = isTeacher ? 'flex' : 'none';
+      document.getElementById('pollCreator').style.display = isTeacher ? 'flex' : 'none';
+      if (window.innerWidth < 860) document.getElementById('sidePanel').classList.add('collapsed');
+      updateWbPermissionUi();
+
+      // Load room state (chat, polls, whiteboard snapshot)
+      const st = await callGateway('room_state');
+      if (st && st.ok) {
+        chatLocked = Boolean(st.session && st.session.chat_locked);
+        applyChatLockUi();
+        (st.messages || []).forEach(appendChatMessage);
+        pollsState = st.polls || [];
+        renderPolls();
+        if (st.session && st.session.whiteboard_snapshot && Array.isArray(st.session.whiteboard_snapshot.pages)) {
+          wbPages = st.session.whiteboard_snapshot.pages.length > 0 ? st.session.whiteboard_snapshot.pages : wbPages;
+          wbPageIdx = Math.min(wbPages.length - 1, Number(st.session.whiteboard_snapshot.pageIdx || 0));
+          wbUpdatePageIndicator();
+        }
+      }
+
+      // Connect WebRTC Room
+      try {
+        const LK = await waitForSdk();
+        room = new LK.Room({
+          adaptiveStream: true,
+          dynacast: true,
+          publishDefaults: { simulcast: true },
+        });
+
+        room.on(LK.RoomEvent.TrackSubscribed, (track, pub, participant) => {
+          if (track.kind === LK.Track.Kind.Audio) {
+            const el = track.attach();
+            el.autoplay = true;
+            document.getElementById('audioSink').appendChild(el);
+          }
+          renderVideoStage();
+        });
+        room.on(LK.RoomEvent.TrackUnsubscribed, (track) => {
+          track.detach().forEach(el => el.remove());
+          renderVideoStage();
+        });
+        room.on(LK.RoomEvent.LocalTrackPublished, () => renderVideoStage());
+        room.on(LK.RoomEvent.LocalTrackUnpublished, () => renderVideoStage());
+        room.on(LK.RoomEvent.TrackMuted, () => renderVideoStage());
+        room.on(LK.RoomEvent.TrackUnmuted, () => renderVideoStage());
+        room.on(LK.RoomEvent.ActiveSpeakersChanged, () => renderVideoStage());
+        room.on(LK.RoomEvent.ParticipantConnected, (p) => {
+          showToast('انضم ' + (p.name || 'مشارك') + ' إلى الحصة.');
+          renderVideoStage();
+        });
+        room.on(LK.RoomEvent.ParticipantDisconnected, (p) => {
+          raisedHands.delete(p.identity);
+          renderVideoStage();
+        });
+        room.on(LK.RoomEvent.DataReceived, (payload) => handleIncomingData(payload));
+        room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => {
+          document.getElementById('audioUnlockBtn').classList.toggle('show', !room.canPlaybackAudio);
+        });
+        room.on(LK.RoomEvent.Reconnecting, () => showToast('انقطع الاتصال مؤقتاً — جاري إعادة الربط تلقائياً...'));
+        room.on(LK.RoomEvent.Reconnected, () => showToast('تمت استعادة الاتصال بالحصة بنجاح.'));
+        room.on(LK.RoomEvent.Disconnected, () => {
+          clearInterval(heartbeatInterval);
+          clearInterval(clockInterval);
+          setOverlay(true, '✅', 'انتهت الحصة الافتراضية',
+            'تم حفظ حضورك وتفاعلك بنجاح. يمكنك العودة إلى التطبيق أو مشاهدة التسجيل عند توفره في الأرشيف.', true);
+        });
+
+        await room.connect(CFG.ws_url, CFG.livekit_token);
+        setOverlay(false);
+
+        if (!room.canPlaybackAudio) {
+          document.getElementById('audioUnlockBtn').classList.add('show');
+        }
+
+        // Teacher auto-tries mic (graceful if no mic present)
+        if (isTeacher) {
+          try {
+            await room.localParticipant.setMicrophoneEnabled(true);
+            micOn = true;
+          } catch (_) { micOn = false; }
+        }
+        updateMediaButtons();
+        renderVideoStage();
+
+        // Start session timer & 30s student attendance heartbeat
+        sessionStartMs = Date.now();
+        clockInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - sessionStartMs) / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          document.getElementById('clockChip').textContent = '⏱ ' + mm + ':' + ss;
+        }, 1000);
+
+        if (!isTeacher) {
+          heartbeatInterval = setInterval(() => sendHeartbeat(false), 30000);
+          window.addEventListener('pagehide', () => sendHeartbeat(true));
+        }
+      } catch (err) {
+        console.error('room connect failed', err);
+        setOverlay(true, '⚠️', 'تعذر الاتصال بخادم البث المباشر',
+          'تحقق من اتصال الإنترنت أو إعدادات خادم الفصول الافتراضية ثم حاول مرة أخرى.', true);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
