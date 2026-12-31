@@ -6,23 +6,35 @@
   <title>الفصل الافتراضي المباشر | منظومة نواتك</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0B1220;
-      --surface: #111C2E;
-      --surface-2: #18263D;
-      --border: #243552;
+      /* الهوية الرسمية الموحّدة لمنظومة نواتك (SAL / M_SAL / D_SAL) */
       --primary: #145239;
-      --primary-bright: #1B7A56;
-      --accent: #92C121;
-      --danger: #DC2626;
-      --warn: #F59E0B;
+      --primary-dark: #0F3D2A;
+      --primary-hover: #1B6B4A;
+      --primary-light: #EAF4F0;
+      --secondary: #92C121;
+      --bg: #EEF4F6;
+      --card: #FFFFFF;
+      --card-soft: #F7FAF8;
+      --border: #D4E2DC;
+      --text: #1E232C;
+      --muted: #64748B;
+      --danger: #D32F2F;
+      --danger-soft: #FEE2E2;
+      --warn: #ED6C02;
+      --warn-soft: #FFF7ED;
       --info: #0284C7;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
+      --info-soft: #E0F2FE;
+      --success: #2E7D32;
+      --success-soft: #DCFCE7;
+      --stage-dark: #0C1E16;
       --radius: 14px;
+      --shadow-sm: 0 2px 8px rgba(20, 82, 57, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 61, 42, 0.14);
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
@@ -31,368 +43,517 @@
     }
     button, input, select, textarea { font-family: inherit; }
 
-    /* Layout */
+    /* Material Symbols Rounded */
+    .mi {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal; font-style: normal; font-size: 20px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      vertical-align: middle; user-select: none; flex-shrink: 0;
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .mi-sm { font-size: 17px; }
+    .mi-lg { font-size: 24px; }
+    .mi-xl { font-size: 38px; }
+
+    /* Interactive Button Base */
+    button {
+      transition: transform 0.14s cubic-bezier(.4,0,.2,1), background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.95); }
+    button:disabled { opacity: 0.45; cursor: not-allowed !important; }
+
     .app { display: flex; flex-direction: column; width: 100%; height: 100%; }
 
-    /* Top Header */
+    /* 1. Top Header — Nawatuk Forest Green */
     .topbar {
-      height: 56px; flex-shrink: 0;
-      background: linear-gradient(90deg, #0E2A20 0%, #111C2E 55%, #0F172A 100%);
-      border-bottom: 1px solid var(--border);
+      height: 58px; flex-shrink: 0;
+      background: linear-gradient(90deg, var(--primary-dark) 0%, var(--primary) 65%, #186245 100%);
+      color: #FFF;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px; gap: 10px; z-index: 20;
+      padding: 0 14px; gap: 10px; z-index: 25;
+      box-shadow: 0 2px 10px rgba(15, 61, 42, 0.2);
     }
     .brand-block { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .live-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(220, 38, 38, 0.18); border: 1px solid rgba(220, 38, 38, 0.55);
-      color: #FCA5A5; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(211, 47, 47, 0.92); color: #FFF;
+      font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      flex-shrink: 0; box-shadow: 0 0 0 2px rgba(255,255,255,0.18);
     }
     .live-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #EF4444;
-      animation: pulse 1.4s infinite;
+      width: 7px; height: 7px; border-radius: 50%; background: #FFF;
+      animation: pulse 1.3s infinite;
     }
     .rec-pill {
-      display: none; align-items: center; gap: 6px;
-      background: rgba(220, 38, 38, 0.9); color: #FFF;
+      display: none; align-items: center; gap: 5px;
+      background: #B91C1C; color: #FFF; border: 1px solid #FCA5A5;
       font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; flex-shrink: 0;
     }
     .rec-pill.active { display: inline-flex; }
-    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.85); } }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
 
     .title-wrap { min-width: 0; }
     .session-title {
       font-size: 14px; font-weight: 800; color: #FFF;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px;
     }
     .session-sub {
-      font-size: 11px; color: var(--muted);
+      font-size: 11px; color: #D7EBE2;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .top-center { display: flex; align-items: center; gap: 6px; }
+
+    .top-center {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); padding: 4px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
     .mode-btn {
-      background: var(--surface-2); color: #CBD5E1; border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .15s;
+      background: transparent; color: #E2F1EA; border: 0;
+      padding: 6px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
+    .mode-btn:hover { background: rgba(255,255,255,0.14); color: #FFF; }
     .mode-btn.active {
-      background: var(--primary-bright); border-color: #25A171; color: #FFF;
+      background: #FFFFFF; color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
     }
-    .top-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .meta-chip {
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; color: #E2E8F0;
-      display: inline-flex; align-items: center; gap: 5px;
+    .student-sync-pill {
+      display: none; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.16); color: #FFF;
+      border: 1px solid rgba(146,193,33,0.65);
+      padding: 5px 13px; border-radius: 10px; font-size: 12px; font-weight: 800;
     }
 
-    /* Main Workspace */
+    .top-meta { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .meta-chip {
+      background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.2);
+      padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #FFF;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .meta-chip.warn { background: #ED6C02; border-color: #FED7AA; }
+    .meta-chip.crit { background: #DC2626; border-color: #FCA5A5; animation: pulse 1.2s infinite; }
+    .panel-toggle-btn {
+      background: #FFFFFF; color: var(--primary); border: 0;
+      padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .panel-toggle-btn:hover { background: var(--primary-light); }
+
+    /* Teacher Absent Countdown Banner */
+    .absent-banner {
+      display: none; align-items: center; justify-content: center; gap: 10px;
+      background: linear-gradient(90deg, #9A3412 0%, #DC2626 100%);
+      color: #FFF; padding: 8px 14px; font-size: 12.5px; font-weight: 800;
+      flex-shrink: 0; z-index: 22; text-align: center;
+    }
+    .absent-banner.show { display: flex; }
+
+    /* 2. Workspace */
     .workspace {
       flex: 1; min-height: 0; display: flex; position: relative; overflow: hidden;
     }
     .stage-area {
       flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
-      position: relative; background: #070C16;
+      position: relative; background: var(--bg);
     }
 
     /* Video Stage */
     .video-stage {
-      flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px; gap: 10px;
-      overflow: hidden;
+      flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px; gap: 10px; overflow: hidden;
     }
+    .video-stage.hidden { display: none; }
     .spotlight-box {
       flex: 1; min-height: 0; position: relative;
-      background: radial-gradient(circle at center, #132238 0%, #0A111F 100%);
-      border: 1px solid var(--border); border-radius: var(--radius);
+      background: radial-gradient(circle at center, #143628 0%, var(--stage-dark) 100%);
+      border: 2px solid var(--border); border-radius: var(--radius);
       overflow: hidden; display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
     }
-    .spotlight-box video {
-      width: 100%; height: 100%; object-fit: contain; background: #000;
-    }
+    .spotlight-box video { width: 100%; height: 100%; object-fit: contain; background: #000; }
     .spotlight-box.cover video { object-fit: cover; }
     .spotlight-label {
       position: absolute; bottom: 12px; right: 12px;
-      background: rgba(11, 18, 32, 0.78); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(15, 61, 42, 0.88); color: #FFF; backdrop-filter: blur(8px);
+      border: 1px solid rgba(146, 193, 33, 0.5);
       padding: 5px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
       display: inline-flex; align-items: center; gap: 6px; z-index: 5;
     }
     .avatar-placeholder {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      text-align: center; padding: 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; text-align: center; padding: 20px; color: #FFF;
     }
     .avatar-circle {
-      width: 82px; height: 82px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary) 0%, #0F766E 100%);
-      border: 3px solid rgba(146, 193, 33, 0.5);
+      width: 84px; height: 84px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, #1F7A54 100%);
+      border: 3px solid var(--secondary);
       display: flex; align-items: center; justify-content: center;
       font-size: 32px; font-weight: 800; color: #FFF;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
     }
     .filmstrip {
-      height: 118px; flex-shrink: 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+      height: 112px; flex-shrink: 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
     }
     .filmstrip:empty { display: none; }
     .tile {
-      width: 168px; min-width: 168px; height: 100%; position: relative;
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+      width: 164px; min-width: 164px; height: 100%; position: relative;
+      background: #102A1F; border: 2px solid var(--border); border-radius: 12px;
       overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      color: #FFF; transition: border-color .15s, transform .15s;
     }
-    .tile.speaking { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(146,193,33,0.3); }
+    .tile:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .tile.speaking { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(146,193,33,0.35); }
     .tile.hand-up { border-color: var(--warn); }
     .tile video { width: 100%; height: 100%; object-fit: cover; }
     .tile-avatar {
-      width: 46px; height: 46px; border-radius: 50%; background: #1E3A5F;
-      display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
+      width: 44px; height: 44px; border-radius: 50%; background: var(--primary);
+      border: 2px solid rgba(255,255,255,0.28);
+      display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800;
     }
     .tile-footer {
-      position: absolute; bottom: 4px; left: 5px; right: 5px;
-      background: rgba(11, 18, 32, 0.78); padding: 2px 7px; border-radius: 7px;
+      position: absolute; bottom: 5px; left: 5px; right: 5px;
+      background: rgba(12, 30, 22, 0.84); padding: 2px 7px; border-radius: 7px;
       font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 4px;
     }
     .tile-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hand-badge {
       position: absolute; top: 6px; left: 6px;
-      background: var(--warn); color: #111827; font-size: 11px; font-weight: 800;
-      padding: 2px 7px; border-radius: 999px;
+      background: var(--warn); color: #FFF; font-size: 10.5px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 3px;
     }
 
-    /* Interactive Whiteboard */
+    /* Interactive Whiteboard — Clean Nawatuk Card Chrome */
     .wb-stage {
-      display: none; flex: 1; min-height: 0; flex-direction: column; padding: 10px; gap: 8px;
+      display: none; flex: 1; min-height: 0; flex-direction: column; padding: 10px 12px; gap: 8px;
     }
     .wb-stage.active { display: flex; }
-    .video-stage.hidden { display: none; }
 
     .wb-toolbar {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 6px 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+      padding: 7px 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      box-shadow: var(--shadow-sm);
     }
-    .wb-group { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid var(--border); }
+    .wb-group {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding-left: 8px; border-left: 1px solid var(--border);
+    }
     .wb-group:last-child { border-left: 0; padding-left: 0; }
     .wb-btn {
-      background: var(--surface-2); color: #E2E8F0; border: 1px solid transparent;
-      border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700;
+      background: var(--card-soft); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
-    .wb-btn:hover { background: #233757; }
-    .wb-btn.active { background: var(--primary-bright); border-color: #34D399; color: #FFF; }
-    .wb-btn.danger { background: rgba(220,38,38,0.2); color: #FCA5A5; }
-    .color-dot {
-      width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25);
-      cursor: pointer; padding: 0;
+    .wb-btn:hover:not(:disabled) {
+      background: var(--primary-light); border-color: var(--primary); color: var(--primary);
+      transform: translateY(-1px);
     }
-    .color-dot.active { border-color: #FFF; transform: scale(1.18); box-shadow: 0 0 0 2px var(--accent); }
+    .wb-btn.active {
+      background: var(--primary); border-color: var(--primary-dark); color: #FFF;
+      box-shadow: 0 3px 8px rgba(20, 82, 57, 0.28);
+    }
+    .wb-btn.danger { background: var(--danger-soft); border-color: #FCA5A5; color: var(--danger); }
+    .wb-btn.danger:hover:not(:disabled) { background: var(--danger); color: #FFF; border-color: var(--danger); }
+
+    .color-dot {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFF;
+      box-shadow: 0 0 0 1.5px #CBD5E1; cursor: pointer; padding: 0;
+    }
+    .color-dot:hover { transform: scale(1.15); }
+    .color-dot.active { box-shadow: 0 0 0 2.5px var(--primary), 0 0 0 4.5px var(--secondary); transform: scale(1.18); }
+
     .wb-canvas-wrap {
       flex: 1; min-height: 0; position: relative; background: #FFFFFF;
       border-radius: var(--radius); overflow: hidden; border: 2px solid var(--border);
-      touch-action: none;
+      touch-action: none; box-shadow: var(--shadow-sm);
     }
     #wbCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
     .wb-readonly-pill {
       position: absolute; top: 10px; left: 10px;
-      background: rgba(15, 23, 42, 0.82); color: #FDE68A;
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      pointer-events: none;
+      background: rgba(20, 82, 57, 0.92); color: #FFF;
+      font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px; pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
 
-    /* Side Panel (Participants / Chat / Polls) */
+    /* 3. Side Panel — Crisp White Nawatuk Panel */
     .side-panel {
       width: 330px; max-width: 88vw; flex-shrink: 0;
-      background: var(--surface); border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; z-index: 15; transition: transform .2s ease;
+      background: var(--card); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; z-index: 18;
+      box-shadow: 2px 0 12px rgba(20, 82, 57, 0.06);
     }
     .side-panel.collapsed { display: none; }
     .side-tabs {
-      display: flex; border-bottom: 1px solid var(--border); background: #0E1726; padding: 6px; gap: 5px;
+      display: flex; border-bottom: 1px solid var(--border); background: var(--card-soft); padding: 6px; gap: 5px;
     }
     .side-tab {
-      flex: 1; background: transparent; color: var(--muted); border: 0;
-      padding: 7px 6px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      flex: 1; background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 7px 6px; border-radius: 10px; font-size: 12px; font-weight: 800;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .side-tab.active { background: var(--surface-2); color: #FFF; }
+    .side-tab:hover { background: var(--primary-light); color: var(--primary); }
+    .side-tab.active {
+      background: var(--primary); color: #FFF;
+      box-shadow: 0 2px 8px rgba(20, 82, 57, 0.25);
+    }
     .badge-cnt {
-      background: var(--primary-bright); color: #FFF; font-size: 10px; font-weight: 800;
+      background: var(--secondary); color: var(--primary-dark); font-size: 10px; font-weight: 800;
       padding: 1px 6px; border-radius: 999px;
     }
-    .badge-cnt.warn { background: var(--warn); color: #111827; }
-    .side-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; display: none; flex-direction: column; gap: 8px; }
+    .badge-cnt.warn { background: var(--warn); color: #FFF; }
+    .side-body {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 10px; display: none;
+      flex-direction: column; gap: 8px; background: var(--bg);
+    }
     .side-body.active { display: flex; }
 
-    /* Participants list */
+    /* Participants */
     .part-row {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 7px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
     }
-    .part-row.raised { border-color: var(--warn); background: rgba(245, 158, 11, 0.1); }
+    .part-row.raised { border-color: var(--warn); background: var(--warn-soft); }
     .part-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .part-name { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .part-name { font-size: 12.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
     .role-tag {
-      font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
-      background: rgba(20, 82, 57, 0.5); color: #A7F3D0;
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--primary-light); color: var(--primary); border: 1px solid #B7D9C9;
     }
     .part-actions { display: flex; flex-wrap: wrap; gap: 5px; }
     .mini-btn {
-      background: #0F172A; color: #E2E8F0; border: 1px solid var(--border);
-      padding: 3px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+      background: var(--card-soft); color: var(--text); border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
     }
-    .mini-btn.ok { background: rgba(22, 163, 74, 0.22); border-color: #22C55E; color: #BBF7D0; }
-    .mini-btn.warn { background: rgba(245, 158, 11, 0.2); border-color: var(--warn); color: #FDE68A; }
-    .mini-btn.danger { background: rgba(220, 38, 38, 0.2); border-color: #EF4444; color: #FCA5A5; }
+    .mini-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .mini-btn.ok { background: var(--success-soft); border-color: #86EFAC; color: #166534; }
+    .mini-btn.ok:hover { background: #16A34A; color: #FFF; border-color: #16A34A; }
+    .mini-btn.warn { background: var(--warn-soft); border-color: #FDBA74; color: #C2410C; }
+    .mini-btn.warn:hover { background: var(--warn); color: #FFF; border-color: var(--warn); }
+    .mini-btn.danger { background: var(--danger-soft); border-color: #FCA5A5; color: var(--danger); }
+    .mini-btn.danger:hover { background: var(--danger); color: #FFF; border-color: var(--danger); }
 
     /* Chat */
     .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
     .msg {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 7px 10px; font-size: 12.5px; line-height: 1.55;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 11px; font-size: 12.5px; line-height: 1.55; color: var(--text);
     }
-    .msg.teacher { border-color: rgba(146,193,33,0.45); background: rgba(20,82,57,0.28); }
+    .msg.teacher { border-color: #86C5A7; background: var(--primary-light); }
     .msg-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-    .msg-sender { font-weight: 800; color: #E2E8F0; }
-    .msg.teacher .msg-sender { color: #D9F99D; }
+    .msg-sender { font-weight: 800; color: var(--text); }
+    .msg.teacher .msg-sender { color: var(--primary); }
     .chat-compose {
       border-top: 1px solid var(--border); padding-top: 8px; display: flex; gap: 6px;
     }
     .chat-input {
-      flex: 1; background: #0B1220; color: #FFF; border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 10px; font-size: 12.5px; outline: none;
+      flex: 1; background: var(--card); color: var(--text); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 8px 11px; font-size: 12.5px; outline: none;
     }
-    .chat-input:focus { border-color: var(--accent); }
+    .chat-input:focus { border-color: var(--primary); }
     .chat-send {
-      background: var(--primary-bright); color: #FFF; border: 0; border-radius: 10px;
+      background: var(--primary); color: #FFF; border: 0; border-radius: 10px;
       padding: 0 14px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
     }
+    .chat-send:hover:not(:disabled) { background: var(--primary-hover); }
 
     /* Polls */
     .poll-card {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
-      display: flex; flex-direction: column; gap: 7px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px;
+      display: flex; flex-direction: column; gap: 7px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);
     }
-    .poll-q { font-size: 13px; font-weight: 800; color: #FFF; }
+    .poll-q { font-size: 13px; font-weight: 800; color: var(--text); }
     .poll-opt {
-      position: relative; overflow: hidden; background: #0E1726; border: 1px solid var(--border);
+      position: relative; overflow: hidden; background: var(--card-soft); border: 1px solid var(--border);
       border-radius: 9px; padding: 7px 10px; cursor: pointer; display: flex; justify-content: space-between;
-      font-size: 12px; font-weight: 700; color: #E2E8F0;
+      font-size: 12px; font-weight: 700; color: var(--text);
     }
-    .poll-opt.voted { border-color: var(--accent); }
+    .poll-opt:hover { border-color: var(--primary); }
+    .poll-opt.voted { border-color: var(--primary); background: var(--primary-light); }
     .poll-bar {
-      position: absolute; top: 0; right: 0; bottom: 0; background: rgba(27, 122, 86, 0.35);
+      position: absolute; top: 0; right: 0; bottom: 0; background: rgba(20, 82, 57, 0.16);
       pointer-events: none; transition: width .3s ease;
     }
     .poll-opt span { position: relative; z-index: 2; }
     .poll-form {
-      background: #0E1726; border: 1px dashed var(--border); border-radius: 12px; padding: 10px;
+      background: var(--card); border: 1.5px dashed #86C5A7; border-radius: 12px; padding: 11px;
       display: flex; flex-direction: column; gap: 6px;
     }
     .poll-form input {
-      background: var(--surface-2); color: #FFF; border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 9px; font-size: 12px;
+      background: var(--card-soft); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 12px; outline: none;
     }
+    .poll-form input:focus { border-color: var(--primary); }
 
-    /* Bottom Control Bar */
+    /* 4. Bottom Controls Dock — Nawatuk White Elevated Bar */
     .controls-bar {
-      height: 68px; flex-shrink: 0;
-      background: #0E1726; border-top: 1px solid var(--border);
+      height: 70px; flex-shrink: 0;
+      background: var(--card); border-top: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
-      overflow-x: auto; z-index: 20;
+      overflow-x: auto; z-index: 25;
+      box-shadow: 0 -2px 10px rgba(20, 82, 57, 0.06);
     }
     .ctrl-btn {
-      background: var(--surface-2); color: #F1F5F9; border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 13px; font-size: 12px; font-weight: 700;
+      background: var(--card-soft); color: var(--text); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 8px 14px; font-size: 12.5px; font-weight: 800;
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-      transition: .15s;
     }
-    .ctrl-btn:hover { background: #233757; }
-    .ctrl-btn.on { background: var(--primary-bright); border-color: #34D399; color: #FFF; }
-    .ctrl-btn.off { background: rgba(220, 38, 38, 0.16); border-color: rgba(220, 38, 38, 0.45); color: #FCA5A5; }
-    .ctrl-btn.warn-on { background: var(--warn); border-color: #FCD34D; color: #111827; }
-    .ctrl-btn.rec-on { background: var(--danger); border-color: #FCA5A5; color: #FFF; animation: pulse 1.6s infinite; }
-    .ctrl-btn.leave { background: #991B1B; border-color: #DC2626; color: #FFF; }
-    .ctrl-btn.end-all { background: #DC2626; border-color: #F87171; color: #FFF; }
+    .ctrl-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+    .ctrl-btn.on {
+      background: var(--primary); border-color: var(--primary-dark); color: #FFF;
+      box-shadow: 0 3px 10px rgba(20, 82, 57, 0.28);
+    }
+    .ctrl-btn.on:hover { background: var(--primary-hover); color: #FFF; }
+    .ctrl-btn.off {
+      background: var(--danger-soft); border-color: #FCA5A5; color: var(--danger);
+    }
+    .ctrl-btn.off:hover { background: #FECACA; }
+    .ctrl-btn.warn-on {
+      background: var(--warn); border-color: #C2410C; color: #FFF;
+      box-shadow: 0 3px 10px rgba(237, 108, 2, 0.3);
+    }
+    .ctrl-btn.rec-on {
+      background: var(--danger); border-color: #991B1B; color: #FFF;
+      animation: pulse 1.5s infinite;
+    }
+    .ctrl-btn.leave {
+      background: #FFF1F2; border-color: #FDA4AF; color: #9F1239;
+    }
+    .ctrl-btn.leave:hover { background: #FFE4E6; }
+    .ctrl-btn.end-all {
+      background: var(--danger); border-color: #991B1B; color: #FFF;
+      box-shadow: 0 3px 10px rgba(211, 47, 47, 0.28);
+    }
+    .ctrl-btn.end-all:hover { background: #B71C1C; color: #FFF; }
 
-    /* Overlays & Toasts */
+    /* Overlays, Confirm Modal & Toasts */
     .overlay {
-      position: fixed; inset: 0; background: rgba(7, 12, 22, 0.92);
+      position: fixed; inset: 0; background: rgba(15, 61, 42, 0.72); backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
     }
     .overlay.hidden { display: none; }
     .overlay-card {
-      max-width: 440px; width: 100%; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 24px; text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      max-width: 440px; width: 100%; background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 24px; text-align: center; box-shadow: var(--shadow-md);
     }
-    .overlay-card h2 { margin: 0 0 8px 0; font-size: 18px; color: #FFF; }
-    .overlay-card p { margin: 0 0 16px 0; font-size: 13px; color: var(--muted); line-height: 1.75; }
+    .ov-icon-wrap {
+      width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 12px;
+      background: var(--primary-light); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .overlay-card h2 { margin: 0 0 8px 0; font-size: 18px; color: var(--text); }
+    .overlay-card p { margin: 0 0 18px 0; font-size: 13px; color: var(--muted); line-height: 1.75; }
     .primary-cta {
-      background: var(--primary-bright); color: #FFF; border: 0; border-radius: 11px;
-      padding: 10px 20px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      background: var(--primary); color: #FFF; border: 0; border-radius: 11px;
+      padding: 10px 22px; font-size: 13.5px; font-weight: 800; cursor: pointer;
     }
+    .primary-cta:hover { background: var(--primary-hover); }
+    .secondary-cta {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .danger-cta {
+      background: var(--danger); color: #FFF; border: 0; border-radius: 11px;
+      padding: 10px 22px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+
     .toast-wrap {
-      position: fixed; top: 66px; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; gap: 6px; z-index: 90; pointer-events: none;
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; gap: 6px; z-index: 95; pointer-events: none;
     }
     .toast {
-      background: rgba(17, 28, 46, 0.96); border: 1px solid var(--accent); color: #FFF;
-      padding: 8px 16px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4); text-align: center;
+      background: var(--primary-dark); border: 1.5px solid var(--secondary); color: #FFF;
+      padding: 8px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+      box-shadow: var(--shadow-md); display: inline-flex; align-items: center; gap: 7px;
+      animation: fadeSlide .2s ease;
     }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
     .audio-unlock {
-      display: none; position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
-      background: var(--warn); color: #111827; border: 0; border-radius: 999px;
-      padding: 8px 18px; font-size: 12.5px; font-weight: 800; cursor: pointer; z-index: 85;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      display: none; position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      background: var(--warn); color: #FFF; border: 0; border-radius: 999px;
+      padding: 9px 20px; font-size: 12.5px; font-weight: 800; cursor: pointer; z-index: 88;
+      box-shadow: var(--shadow-md);
     }
     .audio-unlock.show { display: inline-flex; align-items: center; gap: 6px; }
 
     @media (max-width: 860px) {
-      .session-title { max-width: 150px; font-size: 12.5px; }
+      .session-title { max-width: 145px; font-size: 12.5px; }
       .session-sub, .meta-chip.hide-sm { display: none; }
       .side-panel {
-        position: fixed; top: 56px; bottom: 68px; left: 0; width: 88vw; max-width: 340px;
-        box-shadow: 8px 0 30px rgba(0,0,0,0.65);
+        position: fixed; top: 58px; bottom: 70px; left: 0; width: 88vw; max-width: 340px;
+        box-shadow: 8px 0 30px rgba(0,0,0,0.3);
       }
-      .ctrl-btn { padding: 8px 10px; font-size: 11.5px; }
+      .ctrl-btn { padding: 8px 11px; font-size: 12px; }
       .ctrl-btn .lbl { display: none; }
-      .filmstrip { height: 92px; }
-      .tile { width: 132px; min-width: 132px; }
+      .filmstrip { height: 90px; }
+      .tile { width: 130px; min-width: 130px; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Top Header -->
+    <!-- 1. Top Header -->
     <header class="topbar">
       <div class="brand-block">
         <span class="live-pill"><span class="live-dot"></span>مباشر</span>
-        <span id="recBadge" class="rec-pill"><span class="live-dot" style="background:#FFF"></span><span id="recTimer">تسجيل 00:00</span></span>
+        <span id="recBadge" class="rec-pill">
+          <span class="mi mi-sm">fiber_manual_record</span>
+          <span id="recTimer">تسجيل 00:00</span>
+        </span>
         <div class="title-wrap">
           <div id="sessionTitle" class="session-title">الفصل الافتراضي المباشر</div>
           <div id="sessionSub" class="session-sub">منظومة نواتك التعليمية</div>
         </div>
       </div>
 
-      <div class="top-center">
-        <button id="btnModeVideo" class="mode-btn active" onclick="setStageMode('video')">🎥 البث</button>
-        <button id="btnModeWb" class="mode-btn" onclick="setStageMode('wb')">📝 السبورة التفاعلية</button>
+      <!-- Teacher Mode Switcher (auto-syncs all students!) -->
+      <div id="teacherStageSwitch" class="top-center">
+        <button id="btnModeVideo" class="mode-btn active" onclick="setStageMode('video')" title="عرض شاشة البث والمشاركين">
+          <span class="mi mi-sm">videocam</span><span>البث</span>
+        </button>
+        <button id="btnModeWb" class="mode-btn" onclick="setStageMode('wb')" title="فتح السبورة التفاعلية لجميع الطلبة">
+          <span class="mi mi-sm">draw</span><span>السبورة التفاعلية</span>
+        </button>
+      </div>
+
+      <!-- Student Sync Indicator -->
+      <div id="studentSyncPill" class="student-sync-pill">
+        <span id="studentSyncIcon" class="mi mi-sm">videocam</span>
+        <span id="studentSyncText">العرض المتزامن: البث المباشر</span>
       </div>
 
       <div class="top-meta">
-        <span id="clockChip" class="meta-chip hide-sm">⏱ 00:00</span>
-        <span id="countChip" class="meta-chip">👥 1</span>
-        <button id="btnToggleSide" class="mode-btn" onclick="toggleSidePanel()">💬 اللوحة</button>
+        <span id="clockChip" class="meta-chip hide-sm" title="الوقت المتبقي للدرس (الحد الأقصى 50 دقيقة)">
+          <span class="mi mi-sm">timer</span><span id="clockText">50:00</span>
+        </span>
+        <span id="countChip" class="meta-chip" title="عدد الحاضرين الآن">
+          <span class="mi mi-sm">group</span><span id="countText">1</span>
+        </span>
+        <button id="btnToggleSide" class="panel-toggle-btn" onclick="toggleSidePanel()" title="إظهار أو إخفاء لوحة الحضور والدردشة">
+          <span class="mi mi-sm">forum</span><span>اللوحة</span>
+        </button>
       </div>
     </header>
 
-    <!-- Main Workspace -->
+    <!-- Teacher Absent Grace Countdown Banner -->
+    <div id="absentBanner" class="absent-banner">
+      <span class="mi">warning</span>
+      <span id="absentBannerText">غادر الأستاذ الغرفة مؤقتاً — تم إيقاف الدردشة وحساب الوقت، وستُغلق الحصة تلقائياً خلال 02:00 إن لم يعد الأستاذ.</span>
+    </div>
+
+    <!-- 2. Workspace -->
     <div class="workspace">
       <main class="stage-area">
         <!-- Video Stage -->
         <section id="videoStage" class="video-stage">
           <div id="spotlightBox" class="spotlight-box">
             <div class="avatar-placeholder">
-              <div class="avatar-circle">🎓</div>
+              <div class="avatar-circle"><span class="mi mi-xl">school</span></div>
               <div style="font-size:15px;font-weight:800;">جاري الاتصال بغرفة الدرس الافتراضي...</div>
-              <div style="font-size:12px;color:#94A3B8;">ستظهر شاشة المعلم أو الكاميرا هنا فور بدء البث</div>
+              <div style="font-size:12px;color:#B7D9C9;">ستظهر شاشة الأستاذ أو الكاميرا هنا فور بدء البث</div>
             </div>
           </div>
           <div id="filmstrip" class="filmstrip"></div>
@@ -402,146 +563,224 @@
         <section id="wbStage" class="wb-stage">
           <div id="wbToolbar" class="wb-toolbar">
             <div class="wb-group">
-              <button class="wb-btn active" data-tool="pen" onclick="wbSetTool('pen', this)">✏️ قلم</button>
-              <button class="wb-btn" data-tool="highlighter" onclick="wbSetTool('highlighter', this)">🖍️ تمييز</button>
-              <button class="wb-btn" data-tool="line" onclick="wbSetTool('line', this)">╱ خط</button>
-              <button class="wb-btn" data-tool="arrow" onclick="wbSetTool('arrow', this)">↗ سهم</button>
-              <button class="wb-btn" data-tool="rect" onclick="wbSetTool('rect', this)">▭ مستطيل</button>
-              <button class="wb-btn" data-tool="circle" onclick="wbSetTool('circle', this)">◯ دائرة</button>
-              <button class="wb-btn" data-tool="text" onclick="wbSetTool('text', this)">أ نص</button>
-              <button class="wb-btn" data-tool="eraser" onclick="wbSetTool('eraser', this)">🧽 ممحاة</button>
+              <button class="wb-btn active" data-tool="pen" onclick="wbSetTool('pen', this)" title="قلم حر">
+                <span class="mi mi-sm">edit</span><span>قلم</span>
+              </button>
+              <button class="wb-btn" data-tool="highlighter" onclick="wbSetTool('highlighter', this)" title="قلم تمييز شفاف">
+                <span class="mi mi-sm">ink_highlighter</span><span>تمييز</span>
+              </button>
+              <button class="wb-btn" data-tool="line" onclick="wbSetTool('line', this)" title="خط مستقيم">
+                <span class="mi mi-sm">horizontal_rule</span><span>خط</span>
+              </button>
+              <button class="wb-btn" data-tool="arrow" onclick="wbSetTool('arrow', this)" title="سهم توضيحي">
+                <span class="mi mi-sm">north_east</span><span>سهم</span>
+              </button>
+              <button class="wb-btn" data-tool="rect" onclick="wbSetTool('rect', this)" title="مستطيل">
+                <span class="mi mi-sm">rectangle</span><span>مستطيل</span>
+              </button>
+              <button class="wb-btn" data-tool="circle" onclick="wbSetTool('circle', this)" title="دائرة">
+                <span class="mi mi-sm">radio_button_unchecked</span><span>دائرة</span>
+              </button>
+              <button class="wb-btn" data-tool="text" onclick="wbSetTool('text', this)" title="إدراج نص على السبورة">
+                <span class="mi mi-sm">title</span><span>نص</span>
+              </button>
+              <button class="wb-btn" data-tool="eraser" onclick="wbSetTool('eraser', this)" title="ممحاة">
+                <span class="mi mi-sm">ink_eraser</span><span>ممحاة</span>
+              </button>
             </div>
+
             <div class="wb-group">
-              <button class="color-dot active" style="background:#111827" onclick="wbSetColor('#111827', this)"></button>
-              <button class="color-dot" style="background:#DC2626" onclick="wbSetColor('#DC2626', this)"></button>
-              <button class="color-dot" style="background:#2563EB" onclick="wbSetColor('#2563EB', this)"></button>
-              <button class="color-dot" style="background:#16A34A" onclick="wbSetColor('#16A34A', this)"></button>
-              <button class="color-dot" style="background:#D97706" onclick="wbSetColor('#D97706', this)"></button>
-              <button class="color-dot" style="background:#7C3AED" onclick="wbSetColor('#7C3AED', this)"></button>
+              <button class="color-dot active" style="background:#1E232C" onclick="wbSetColor('#1E232C', this)" title="أسود"></button>
+              <button class="color-dot" style="background:#D32F2F" onclick="wbSetColor('#D32F2F', this)" title="أحمر"></button>
+              <button class="color-dot" style="background:#1D4ED8" onclick="wbSetColor('#1D4ED8', this)" title="أزرق"></button>
+              <button class="color-dot" style="background:#145239" onclick="wbSetColor('#145239', this)" title="أخضر نواتك"></button>
+              <button class="color-dot" style="background:#ED6C02" onclick="wbSetColor('#ED6C02', this)" title="برتقالي"></button>
+              <button class="color-dot" style="background:#7C3AED" onclick="wbSetColor('#7C3AED', this)" title="بنفسجي"></button>
             </div>
+
             <div class="wb-group">
               <button class="wb-btn active" data-size="3" onclick="wbSetSize(3, this)">رفيع</button>
               <button class="wb-btn" data-size="6" onclick="wbSetSize(6, this)">متوسط</button>
               <button class="wb-btn" data-size="12" onclick="wbSetSize(12, this)">سميك</button>
             </div>
+
             <div class="wb-group" id="wbTeacherTools">
-              <button class="wb-btn" onclick="wbCycleBg()">📐 خلفية</button>
-              <button class="wb-btn" onclick="wbUndo()">↩ تراجع</button>
-              <button class="wb-btn danger" onclick="wbClear()">🗑 مسح</button>
-              <button class="wb-btn" onclick="wbPrevPage()">◀</button>
-              <span id="wbPageIndicator" style="font-size:12px;font-weight:800;padding:0 4px;">1 / 1</span>
-              <button class="wb-btn" onclick="wbNextPage()">▶</button>
-              <button class="wb-btn" onclick="wbAddPage()">＋ صفحة</button>
+              <button id="btnWbBg" class="wb-btn" onclick="wbCycleBg()" title="تبديل خلفية السبورة: أبيض / مسطّرة / شبكة">
+                <span class="mi mi-sm">grid_on</span><span id="wbBgLabel">خلفية</span>
+              </button>
+              <button class="wb-btn" onclick="wbUndo()" title="تراجع عن آخر خطوة">
+                <span class="mi mi-sm">undo</span><span>تراجع</span>
+              </button>
+              <button class="wb-btn danger" onclick="wbClear()" title="مسح الصفحة الحالية">
+                <span class="mi mi-sm">delete_outline</span><span>مسح</span>
+              </button>
+              <button id="btnWbPrev" class="wb-btn" onclick="wbPrevPage()" title="الصفحة السابقة">
+                <span class="mi mi-sm">chevron_right</span>
+              </button>
+              <span id="wbPageIndicator" style="font-size:12px;font-weight:800;color:var(--primary);padding:0 5px;">1 / 1</span>
+              <button id="btnWbNext" class="wb-btn" onclick="wbNextPage()" title="الصفحة التالية">
+                <span class="mi mi-sm">chevron_left</span>
+              </button>
+              <button class="wb-btn" onclick="wbAddPage()" title="إضافة صفحة جديدة للسبورة">
+                <span class="mi mi-sm">note_add</span><span>صفحة</span>
+              </button>
             </div>
+
             <div class="wb-group">
-              <button class="wb-btn" onclick="wbExportPng()">💾 حفظ صورة</button>
+              <button class="wb-btn" onclick="wbExportPng()" title="حفظ لقطة من السبورة بصيغة PNG">
+                <span class="mi mi-sm">download</span><span>حفظ صورة</span>
+              </button>
             </div>
           </div>
 
           <div class="wb-canvas-wrap">
             <canvas id="wbCanvas"></canvas>
-            <div id="wbReadonlyPill" class="wb-readonly-pill" style="display:none;">وضع المشاهدة — اطلب من الأستاذ الإذن للكتابة على السبورة</div>
-            <div id="wbTextModal" style="display:none;position:absolute;top:14px;right:14px;background:#0E1726;border:1px solid #92C121;border-radius:11px;padding:8px;gap:6px;align-items:center;z-index:10;box-shadow:0 8px 20px rgba(0,0,0,0.45);">
-              <input id="wbTextInput" type="text" maxlength="120" placeholder="اكتب النص واضغط إدراج..." style="background:#18263D;color:#FFF;border:1px solid #243552;border-radius:8px;padding:5px 9px;font-size:12.5px;width:210px;" onkeydown="if(event.key==='Enter')wbCommitText()" />
-              <button class="wb-btn active" onclick="wbCommitText()">إدراج</button>
-              <button class="wb-btn danger" onclick="wbCancelText()">إلغاء</button>
+            <div id="wbReadonlyPill" class="wb-readonly-pill" style="display:none;">
+              <span class="mi mi-sm">visibility</span>
+              <span>وضع المشاهدة — اطلب من الأستاذ الإذن للكتابة على السبورة</span>
+            </div>
+            <div id="wbTextModal" style="display:none;position:absolute;top:14px;right:14px;background:#FFFFFF;border:2px solid var(--primary);border-radius:12px;padding:9px;gap:6px;align-items:center;z-index:12;box-shadow:var(--shadow-md);">
+              <input id="wbTextInput" type="text" maxlength="120" placeholder="اكتب النص واضغط إدراج..." style="background:var(--card-soft);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;width:220px;outline:none;" onkeydown="if(event.key==='Enter')wbCommitText()" />
+              <button class="wb-btn active" onclick="wbCommitText()"><span class="mi mi-sm">check</span>إدراج</button>
+              <button class="wb-btn danger" onclick="wbCancelText()"><span class="mi mi-sm">close</span>إلغاء</button>
             </div>
           </div>
         </section>
       </main>
 
-      <!-- Side Panel -->
+      <!-- 3. Side Panel -->
       <aside id="sidePanel" class="side-panel">
         <div class="side-tabs">
           <button class="side-tab active" data-tab="participants" onclick="switchSideTab('participants', this)">
-            👥 الحضور <span id="handCntBadge" class="badge-cnt warn" style="display:none">0</span>
+            <span class="mi mi-sm">group</span><span>الحضور</span>
+            <span id="handCntBadge" class="badge-cnt warn" style="display:none">0</span>
           </button>
           <button class="side-tab" data-tab="chat" onclick="switchSideTab('chat', this)">
-            💬 الدردشة <span id="chatUnreadBadge" class="badge-cnt" style="display:none">0</span>
+            <span class="mi mi-sm">chat</span><span>الدردشة</span>
+            <span id="chatUnreadBadge" class="badge-cnt" style="display:none">0</span>
           </button>
           <button class="side-tab" data-tab="polls" onclick="switchSideTab('polls', this)">
-            📊 التفاعل <span id="pollBadge" class="badge-cnt" style="display:none">0</span>
+            <span class="mi mi-sm">poll</span><span>التفاعل</span>
+            <span id="pollBadge" class="badge-cnt" style="display:none">0</span>
           </button>
         </div>
 
         <!-- Participants -->
         <div id="tab-participants" class="side-body active">
           <div id="teacherModBar" style="display:none;gap:6px;flex-wrap:wrap;">
-            <button class="mini-btn warn" style="flex:1;padding:6px;" onclick="muteAllStudents()">🔇 كتم جميع الطلبة</button>
-            <button id="btnChatLock" class="mini-btn" style="flex:1;padding:6px;" onclick="toggleChatLock()">🔒 قفل الدردشة</button>
+            <button class="mini-btn warn" style="flex:1;justify-content:center;padding:7px;" onclick="muteAllStudents()">
+              <span class="mi mi-sm">volume_off</span><span>كتم جميع الطلبة</span>
+            </button>
+            <button id="btnChatLock" class="mini-btn" style="flex:1;justify-content:center;padding:7px;" onclick="toggleChatLock()">
+              <span class="mi mi-sm">lock</span><span>قفل الدردشة</span>
+            </button>
           </div>
           <div id="participantsList" style="display:flex;flex-direction:column;gap:7px;"></div>
         </div>
 
         <!-- Chat -->
         <div id="tab-chat" class="side-body">
-          <div id="chatLockedNotice" style="display:none;background:rgba(245,158,11,0.15);border:1px solid var(--warn);color:#FDE68A;border-radius:9px;padding:7px 10px;font-size:11.5px;font-weight:700;">
-            🔒 قام الأستاذ بقفل الدردشة مؤقتاً أثناء الشرح.
+          <div id="chatLockedNotice" style="display:none;background:var(--warn-soft);border:1px solid #FDBA74;color:#9A3412;border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:700;align-items:center;gap:6px;">
+            <span class="mi mi-sm">lock</span>
+            <span id="chatLockedText">قام الأستاذ بقفل الدردشة مؤقتاً أثناء الشرح.</span>
           </div>
           <div id="chatList" class="chat-list"></div>
           <div class="chat-compose">
             <input id="chatInput" class="chat-input" type="text" maxlength="500" placeholder="اكتب رسالتك أو سؤالك..." onkeydown="if(event.key==='Enter')sendChatMessage()" />
-            <button id="chatSendBtn" class="chat-send" onclick="sendChatMessage()">إرسال</button>
+            <button id="chatSendBtn" class="chat-send" onclick="sendChatMessage()">
+              <span class="mi mi-sm">send</span><span>إرسال</span>
+            </button>
           </div>
         </div>
 
         <!-- Polls -->
         <div id="tab-polls" class="side-body">
           <div id="pollCreator" class="poll-form" style="display:none;">
-            <div style="font-size:12px;font-weight:800;color:#D9F99D;">سؤال تفاعلي سريع لقياس الفهم</div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:5px;">
+              <span class="mi mi-sm">quiz</span><span>سؤال تفاعلي سريع لقياس الفهم</span>
+            </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button class="mini-btn ok" onclick="quickPresetPoll(1)">هل الشرح واضح؟</button>
-              <button class="mini-btn ok" onclick="quickPresetPoll(2)">جاهزون للتمرين؟</button>
+              <button class="mini-btn ok" onclick="quickPresetPoll(1)"><span class="mi mi-sm">bolt</span>هل الشرح واضح؟</button>
+              <button class="mini-btn ok" onclick="quickPresetPoll(2)"><span class="mi mi-sm">bolt</span>جاهزون للتمرين؟</button>
             </div>
             <input id="pollQ" type="text" placeholder="اكتب سؤالك هنا..." maxlength="200" />
             <input id="pollOpt1" type="text" placeholder="الخيار الأول" maxlength="100" />
             <input id="pollOpt2" type="text" placeholder="الخيار الثاني" maxlength="100" />
             <input id="pollOpt3" type="text" placeholder="الخيار الثالث (اختياري)" maxlength="100" />
-            <button class="chat-send" style="padding:7px;" onclick="submitCustomPoll()">نشر السؤال للطلبة</button>
+            <button class="chat-send" style="padding:8px;justify-content:center;" onclick="submitCustomPoll()">
+              <span class="mi mi-sm">publish</span><span>نشر السؤال للطلبة</span>
+            </button>
           </div>
           <div id="pollsList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
       </aside>
     </div>
 
-    <!-- Bottom Controls -->
+    <!-- 4. Bottom Controls -->
     <footer class="controls-bar">
-      <button id="btnMic" class="ctrl-btn off" onclick="toggleMic()">🎤 <span class="lbl">المايك</span></button>
-      <button id="btnCam" class="ctrl-btn off" onclick="toggleCam()">📷 <span class="lbl">الكاميرا</span></button>
-      <button id="btnScreen" class="ctrl-btn" style="display:none" onclick="toggleScreenShare()">🖥️ <span class="lbl">مشاركة الشاشة</span></button>
-      <button id="btnHand" class="ctrl-btn" style="display:none" onclick="toggleRaiseHand()">✋ <span class="lbl">رفع اليد</span></button>
-      <button id="btnRecord" class="ctrl-btn" style="display:none" onclick="toggleRecording()">⏺ <span class="lbl">تسجيل الدرس</span></button>
-      <button id="btnLeave" class="ctrl-btn leave" onclick="leaveRoom()">🚪 <span class="lbl">مغادرة</span></button>
-      <button id="btnEndAll" class="ctrl-btn end-all" style="display:none" onclick="endSessionForAll()">⛔ <span class="lbl">إنهاء الحصة للجميع</span></button>
+      <button id="btnMic" class="ctrl-btn off" onclick="toggleMic()">
+        <span class="mi">mic_off</span><span class="lbl">المايك مغلق</span>
+      </button>
+      <button id="btnCam" class="ctrl-btn off" onclick="toggleCam()">
+        <span class="mi">videocam_off</span><span class="lbl">الكاميرا مغلقة</span>
+      </button>
+      <button id="btnScreen" class="ctrl-btn" style="display:none" onclick="toggleScreenShare()">
+        <span class="mi">present_to_all</span><span class="lbl">مشاركة الشاشة</span>
+      </button>
+      <button id="btnHand" class="ctrl-btn" style="display:none" onclick="toggleRaiseHand()">
+        <span class="mi">front_hand</span><span class="lbl">رفع اليد</span>
+      </button>
+      <button id="btnRecord" class="ctrl-btn" style="display:none" onclick="toggleRecording()">
+        <span class="mi">fiber_manual_record</span><span class="lbl">تسجيل الدرس</span>
+      </button>
+      <button id="btnLeave" class="ctrl-btn leave" onclick="leaveRoom()">
+        <span class="mi">logout</span><span class="lbl">مغادرة</span>
+      </button>
+      <button id="btnEndAll" class="ctrl-btn end-all" style="display:none" onclick="endSessionForAll()">
+        <span class="mi">call_end</span><span class="lbl">إنهاء الحصة للجميع</span>
+      </button>
     </footer>
   </div>
 
-  <!-- Hidden audio container -->
   <div id="audioSink" style="display:none"></div>
 
-  <!-- Unlock audio button if autoplay blocked -->
-  <button id="audioUnlockBtn" class="audio-unlock" onclick="unlockRoomAudio()">🔊 اضغط هنا لتفعيل صوت الحصة</button>
+  <button id="audioUnlockBtn" class="audio-unlock" onclick="unlockRoomAudio()">
+    <span class="mi">volume_up</span><span>اضغط هنا لتفعيل صوت الحصة</span>
+  </button>
 
-  <!-- Toast container -->
   <div id="toastWrap" class="toast-wrap"></div>
+
+  <!-- Custom Interactive Confirm Dialog (reliable across WebView2 & Android WebView) -->
+  <div id="confirmModal" class="overlay hidden">
+    <div class="overlay-card" style="max-width:400px;">
+      <div class="ov-icon-wrap" id="cfIconWrap" style="background:var(--warn-soft);color:var(--warn);">
+        <span id="cfIcon" class="mi mi-xl">help</span>
+      </div>
+      <h2 id="cfTitle">تأكيد الإجراء</h2>
+      <p id="cfMsg"></p>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button id="cfOkBtn" class="danger-cta" onclick="resolveConfirm(true)">تأكيد</button>
+        <button class="secondary-cta" onclick="resolveConfirm(false)">إلغاء</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Status / Error / Ended Overlay -->
   <div id="statusOverlay" class="overlay">
     <div class="overlay-card">
-      <div id="ovIcon" style="font-size:40px;margin-bottom:8px;">🎓</div>
+      <div class="ov-icon-wrap"><span id="ovIcon" class="mi mi-xl">school</span></div>
       <h2 id="ovTitle">جاري تهيئة الفصل الافتراضي...</h2>
       <p id="ovDesc">يرجى الانتظار لحظات بينما يتم ربطك بغرفة البث المباشر.</p>
       <button id="ovActionBtn" class="primary-cta" style="display:none" onclick="closeToApp()">العودة للتطبيق</button>
     </div>
   </div>
 
-  <!-- WebRTC Client SDK (primary + fallback CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"
           onerror="var s=document.createElement('script');s.src='https://unpkg.com/livekit-client@2/dist/livekit-client.umd.min.js';document.head.appendChild(s);"></script>
 
   <script>
     // =========================================================================
-    // 1. STATE & CONFIG BOOTSTRAP (from URL hash fragment -> immediately wiped)
+    // 1. STATE & CONFIG BOOTSTRAP
     // =========================================================================
     let CFG = null;
     let room = null;
@@ -551,18 +790,23 @@
     let screenOn = false;
     let handRaised = false;
     let chatLocked = false;
+    let teacherAbsent = false;
     let activeSideTab = 'participants';
     let stageMode = 'video';
     let pinnedIdentity = null;
 
-    let sessionStartMs = Date.now();
+    // Timers (Countdown max 50m + Teacher-Absent 2m grace countdown)
+    let remainingSec = 50 * 60;
+    let graceRemainingSec = 0;
+    let warned5Min = false;
+    let warned1Min = false;
     let clockInterval = null;
     let heartbeatInterval = null;
     let pendingHandRaises = 0;
     let pendingMicTurns = 0;
     let pendingWbTurns = 0;
+    let sessionEndedHandled = false;
 
-    // Participants raised hands & whiteboard permissions
     const raisedHands = new Set();
     let wbAllowedIds = new Set();
     const seenMsgIds = new Set();
@@ -571,12 +815,38 @@
 
     // Recording state
     let isRecording = false;
-    let recordingMode = null; // 'cloud_egress' | 'local_browser'
+    let recordingMode = null;
     let recStartMs = 0;
     let recTimerInterval = null;
     let mediaRecorder = null;
     let recChunks = [];
     let recStreamsToStop = [];
+
+    // Custom Confirm Modal Promise
+    let confirmResolver = null;
+    function showConfirm(title, message, okLabel = 'تأكيد', isDanger = true, iconName = 'help') {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById('cfTitle').textContent = title;
+        document.getElementById('cfMsg').textContent = message;
+        document.getElementById('cfIcon').textContent = iconName;
+        const wrap = document.getElementById('cfIconWrap');
+        wrap.style.background = isDanger ? 'var(--danger-soft)' : 'var(--primary-light)';
+        wrap.style.color = isDanger ? 'var(--danger)' : 'var(--primary)';
+        const okBtn = document.getElementById('cfOkBtn');
+        okBtn.textContent = okLabel;
+        okBtn.className = isDanger ? 'danger-cta' : 'primary-cta';
+        document.getElementById('confirmModal').classList.remove('hidden');
+      });
+    }
+    function resolveConfirm(val) {
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (confirmResolver) {
+        const fn = confirmResolver;
+        confirmResolver = null;
+        fn(val);
+      }
+    }
 
     function decodeConfigFromHash() {
       const hash = window.location.hash || '';
@@ -589,31 +859,36 @@
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         const jsonStr = new TextDecoder('utf-8').decode(bytes);
-        // Immediately wipe sensitive token from URL bar/history
         try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
         return JSON.parse(jsonStr);
       } catch (e) {
-        console.error('cfg decode err', e);
         return null;
       }
     }
 
-    function showToast(msg, ms = 3200) {
+    function showToast(msg, iconName = 'info', ms = 3200) {
       const wrap = document.getElementById('toastWrap');
       const el = document.createElement('div');
       el.className = 'toast';
-      el.textContent = msg;
+      el.innerHTML = `<span class="mi mi-sm" style="color:var(--secondary)">${escapeHtml(iconName)}</span><span>${escapeHtml(msg)}</span>`;
       wrap.appendChild(el);
       setTimeout(() => { el.remove(); }, ms);
     }
 
-    function setOverlay(visible, icon, title, desc, showBackBtn) {
+    function setOverlay(visible, iconName, title, desc, showBackBtn) {
       const ov = document.getElementById('statusOverlay');
       ov.classList.toggle('hidden', !visible);
-      if (icon) document.getElementById('ovIcon').textContent = icon;
+      if (iconName) document.getElementById('ovIcon').textContent = iconName;
       if (title) document.getElementById('ovTitle').textContent = title;
       if (desc) document.getElementById('ovDesc').textContent = desc;
       document.getElementById('ovActionBtn').style.display = showBackBtn ? 'inline-block' : 'none';
+    }
+
+    function formatMMSS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
     }
 
     function closeToApp() {
@@ -621,8 +896,25 @@
       window.location.href = 'nawatuk://vc-closed';
     }
 
+    function handleSessionEnded(reason) {
+      if (sessionEndedHandled) return;
+      sessionEndedHandled = true;
+      clearInterval(heartbeatInterval);
+      clearInterval(clockInterval);
+      try { if (room) room.disconnect(); } catch (_) {}
+      const title = reason === 'teacher_left'
+        ? 'انتهت الحصة تلقائياً لمغادرة الأستاذ'
+        : reason === 'max_duration'
+          ? 'انتهى الوقت المحدد للحصة الافتراضية'
+          : 'انتهت الحصة الافتراضية';
+      const desc = reason === 'teacher_left'
+        ? 'غادر الأستاذ الغرفة وانتهت مهلة الانتظار — تم إغلاق الغرفة والدردشة تلقائياً وحفظ سجل حضورك وتفاعلك.'
+        : 'تم حفظ حضورك وتفاعلك بنجاح. يمكنك العودة إلى التطبيق أو مشاهدة التسجيل من الأرشيف عند توفره.';
+      setOverlay(true, 'check_circle', title, desc, true);
+    }
+
     // =========================================================================
-    // 2. GATEWAY API CLIENT (uses short-lived HMAC room_ticket only)
+    // 2. GATEWAY API CLIENT
     // =========================================================================
     async function callGateway(action, payload = {}, keepalive = false) {
       if (!CFG || !CFG.gateway_url || !CFG.room_ticket) return { ok: false };
@@ -652,19 +944,36 @@
     }
 
     // =========================================================================
-    // 3. UI CONTROLS & LAYOUT
+    // 3. STAGE MODE SYNC & LAYOUT
     // =========================================================================
     function setStageMode(mode, fromRemote = false) {
-      stageMode = mode;
-      document.getElementById('videoStage').classList.toggle('hidden', mode === 'wb');
-      document.getElementById('wbStage').classList.toggle('active', mode === 'wb');
-      document.getElementById('btnModeVideo').classList.toggle('active', mode === 'video');
-      document.getElementById('btnModeWb').classList.toggle('active', mode === 'wb');
-      if (mode === 'wb') {
+      const target = mode === 'wb' ? 'wb' : 'video';
+      const changed = stageMode !== target;
+      stageMode = target;
+
+      document.getElementById('videoStage').classList.toggle('hidden', target === 'wb');
+      document.getElementById('wbStage').classList.toggle('active', target === 'wb');
+      document.getElementById('btnModeVideo').classList.toggle('active', target === 'video');
+      document.getElementById('btnModeWb').classList.toggle('active', target === 'wb');
+
+      // Update Student Sync Pill
+      document.getElementById('studentSyncIcon').textContent = target === 'wb' ? 'draw' : 'videocam';
+      document.getElementById('studentSyncText').textContent = target === 'wb'
+        ? 'يعرض الأستاذ: السبورة التفاعلية'
+        : 'يعرض الأستاذ: البث المباشر';
+
+      if (target === 'wb') {
         requestAnimationFrame(() => { wbResize(); wbRender(); });
       }
+
       if (isTeacher && !fromRemote) {
-        broadcastData({ type: 'stage_mode', mode });
+        broadcastData({ type: 'stage_mode', mode: target });
+        callGateway('set_stage_mode', { mode: target });
+        if (changed) {
+          showToast(target === 'wb' ? 'تم تحويل جميع الطلبة تلقائياً إلى السبورة التفاعلية' : 'تم تحويل جميع الطلبة إلى شاشة البث المباشر', target === 'wb' ? 'draw' : 'videocam');
+        }
+      } else if (!isTeacher && fromRemote && changed) {
+        showToast(target === 'wb' ? 'انتقل الأستاذ إلى السبورة التفاعلية' : 'عاد الأستاذ إلى شاشة البث المباشر', target === 'wb' ? 'draw' : 'videocam');
       }
     }
 
@@ -695,15 +1004,39 @@
     }
 
     function applyChatLockUi() {
-      const lockedForMe = chatLocked && !isTeacher;
-      document.getElementById('chatLockedNotice').style.display = chatLocked ? 'block' : 'none';
+      const lockedForMe = (chatLocked || teacherAbsent) && !isTeacher;
+      const notice = document.getElementById('chatLockedNotice');
+      notice.style.display = (chatLocked || teacherAbsent) ? 'flex' : 'none';
+      document.getElementById('chatLockedText').textContent = teacherAbsent
+        ? 'غادر الأستاذ الغرفة مؤقتاً — الدردشة موقوفة لحين عودته.'
+        : 'قام الأستاذ بقفل الدردشة مؤقتاً أثناء الشرح.';
+
       const inp = document.getElementById('chatInput');
       const btn = document.getElementById('chatSendBtn');
       inp.disabled = lockedForMe;
       btn.disabled = lockedForMe;
-      inp.placeholder = lockedForMe ? 'الدردشة مقفلة مؤقتاً من قِبل الأستاذ' : 'اكتب رسالتك أو سؤالك...';
+      inp.placeholder = teacherAbsent
+        ? 'الدردشة موقوفة مؤقتاً لعدم وجود الأستاذ'
+        : lockedForMe ? 'الدردشة مقفلة مؤقتاً من قِبل الأستاذ' : 'اكتب رسالتك أو سؤالك...';
+
       const lockBtn = document.getElementById('btnChatLock');
-      if (lockBtn) lockBtn.textContent = chatLocked ? '🔓 فتح الدردشة' : '🔒 قفل الدردشة';
+      if (lockBtn) {
+        lockBtn.innerHTML = chatLocked
+          ? '<span class="mi mi-sm">lock_open</span><span>فتح الدردشة</span>'
+          : '<span class="mi mi-sm">lock</span><span>قفل الدردشة</span>';
+      }
+    }
+
+    function updateTeacherAbsentBanner() {
+      const el = document.getElementById('absentBanner');
+      if (!isTeacher && teacherAbsent && graceRemainingSec > 0) {
+        el.classList.add('show');
+        document.getElementById('absentBannerText').textContent =
+          `غادر الأستاذ الغرفة مؤقتاً — تم إيقاف الدردشة وحساب الوقت، وستنتهي الحصة تلقائياً خلال ${formatMMSS(graceRemainingSec)} ما لم يعد الأستاذ.`;
+      } else {
+        el.classList.remove('show');
+      }
+      applyChatLockUi();
     }
 
     // =========================================================================
@@ -746,12 +1079,12 @@
       if (!room || !window.LivekitClient) return;
       const LK = window.LivekitClient;
       const all = getAllParticipants();
-      document.getElementById('countChip').textContent = '👥 ' + all.length;
+      document.getElementById('countText').textContent = String(all.length);
 
-      // Choose spotlight: 1) Active screen share, 2) Pinned participant, 3) Teacher, 4) Local
       let spotParticipant = null;
       let spotTrack = null;
       let spotLabel = '';
+      let spotIcon = 'person';
       let isScreen = false;
 
       for (const p of all) {
@@ -759,7 +1092,8 @@
         if (st) {
           spotParticipant = p;
           spotTrack = st;
-          spotLabel = '🖥️ مشاركة شاشة: ' + (p.name || 'الأستاذ');
+          spotLabel = 'مشاركة شاشة: ' + (p.name || 'الأستاذ');
+          spotIcon = 'present_to_all';
           isScreen = true;
           break;
         }
@@ -774,6 +1108,7 @@
         spotTrack = getTrack(spotParticipant, LK.Track.Source.Camera);
         const roleTag = parseRole(spotParticipant) === 'teacher' ? 'الأستاذ: ' : '';
         spotLabel = roleTag + (spotParticipant.name || 'مشارك');
+        spotIcon = parseRole(spotParticipant) === 'teacher' ? 'school' : 'person';
       }
 
       const box = document.getElementById('spotlightBox');
@@ -788,21 +1123,20 @@
         box.appendChild(vid);
       } else {
         const name = spotParticipant ? (spotParticipant.name || 'الأستاذ') : 'الفصل الافتراضي';
-        const initial = name.trim().charAt(0) || '🎓';
+        const initial = name.trim().charAt(0) || 'ن';
         const ph = document.createElement('div');
         ph.className = 'avatar-placeholder';
         ph.innerHTML = `<div class="avatar-circle">${escapeHtml(initial)}</div>
           <div style="font-size:16px;font-weight:800;">${escapeHtml(name)}</div>
-          <div style="font-size:12px;color:#94A3B8;">${parseRole(spotParticipant) === 'teacher' ? 'البث الصوتي نشط — الكاميرا مغلقة' : 'مشارك في الحصة'}</div>`;
+          <div style="font-size:12px;color:#B7D9C9;">${parseRole(spotParticipant) === 'teacher' ? 'البث الصوتي نشط — الكاميرا مغلقة' : 'مشارك في الحصة'}</div>`;
         box.appendChild(ph);
       }
 
       const lbl = document.createElement('div');
       lbl.className = 'spotlight-label';
-      lbl.textContent = spotLabel || 'الفصل الافتراضي';
+      lbl.innerHTML = `<span class="mi mi-sm" style="color:var(--secondary)">${spotIcon}</span><span>${escapeHtml(spotLabel || 'الفصل الافتراضي')}</span>`;
       box.appendChild(lbl);
 
-      // Render filmstrip tiles for remaining participants (or all when screen-sharing)
       const strip = document.getElementById('filmstrip');
       strip.innerHTML = '';
       const others = isScreen ? all : all.filter(p => p !== spotParticipant);
@@ -828,14 +1162,14 @@
         if (raisedHands.has(p.identity)) {
           const hb = document.createElement('div');
           hb.className = 'hand-badge';
-          hb.textContent = '✋ يرفع يده';
+          hb.innerHTML = '<span class="mi" style="font-size:13px">front_hand</span><span>يرفع يده</span>';
           tile.appendChild(hb);
         }
 
         const micTrack = getTrack(p, LK.Track.Source.Microphone);
         const ft = document.createElement('div');
         ft.className = 'tile-footer';
-        ft.innerHTML = `<span class="tile-name">${escapeHtml(p.name || 'مشارك')}</span><span>${micTrack ? '🎤' : '🔇'}</span>`;
+        ft.innerHTML = `<span class="tile-name">${escapeHtml(p.name || 'مشارك')}</span><span class="mi" style="font-size:15px;color:${micTrack ? '#92C121' : '#FCA5A5'}">${micTrack ? 'mic' : 'mic_off'}</span>`;
         tile.appendChild(ft);
         strip.appendChild(tile);
       }
@@ -848,7 +1182,6 @@
       list.innerHTML = '';
       const all = getAllParticipants();
 
-      // Sort: Teachers first, then raised hands, then alphabetical
       all.sort((a, b) => {
         const ra = parseRole(a) === 'teacher' ? 0 : 1;
         const rb = parseRole(b) === 'teacher' ? 0 : 1;
@@ -876,10 +1209,10 @@
         const top = document.createElement('div');
         top.className = 'part-top';
         top.innerHTML = `<div class="part-name">
-            <span>${hasMic ? '🎤' : '🔇'}</span>
+            <span class="mi mi-sm" style="color:${hasMic ? 'var(--primary)' : 'var(--danger)'}">${hasMic ? 'mic' : 'mic_off'}</span>
             <span>${escapeHtml(p.name || 'مشارك')}${isMe ? ' (أنت)' : ''}</span>
             ${role === 'teacher' ? '<span class="role-tag">الأستاذ</span>' : ''}
-            ${isHand ? '<span style="color:#FCD34D;font-size:11px;">✋</span>' : ''}
+            ${isHand ? '<span class="mi mi-sm" style="color:var(--warn)">front_hand</span>' : ''}
           </div>`;
         row.appendChild(top);
 
@@ -887,10 +1220,10 @@
           const acts = document.createElement('div');
           acts.className = 'part-actions';
           acts.innerHTML = `
-            <button class="mini-btn ok" onclick="moderateStudent('${escapeAttr(p.identity)}','allow_speak')">🎤 فتح المايك</button>
-            <button class="mini-btn warn" onclick="moderateStudent('${escapeAttr(p.identity)}','mute_student')">🔇 كتم</button>
-            <button class="mini-btn ${canWb ? 'ok' : ''}" onclick="toggleStudentWb('${escapeAttr(p.identity)}')">${canWb ? '✏️ إيقاف السبورة' : '✏️ إذن السبورة'}</button>
-            <button class="mini-btn danger" onclick="moderateStudent('${escapeAttr(p.identity)}','kick')">⛔ إخراج</button>
+            <button class="mini-btn ok" onclick="moderateStudent('${escapeAttr(p.identity)}','allow_speak')"><span class="mi mi-sm">mic</span><span>فتح المايك</span></button>
+            <button class="mini-btn warn" onclick="moderateStudent('${escapeAttr(p.identity)}','mute_student')"><span class="mi mi-sm">mic_off</span><span>كتم</span></button>
+            <button class="mini-btn ${canWb ? 'ok' : ''}" onclick="toggleStudentWb('${escapeAttr(p.identity)}')"><span class="mi mi-sm">edit_note</span><span>${canWb ? 'إيقاف السبورة' : 'إذن السبورة'}</span></button>
+            <button class="mini-btn danger" onclick="moderateStudent('${escapeAttr(p.identity)}','kick')"><span class="mi mi-sm">person_remove</span><span>إخراج</span></button>
           `;
           row.appendChild(acts);
         }
@@ -899,26 +1232,33 @@
     }
 
     async function moderateStudent(identity, modAction) {
-      if (modAction === 'kick' && !confirm('هل أنت متأكد من إخراج هذا الطالب من غرفة الحصة؟')) return;
+      if (modAction === 'kick') {
+        const ok = await showConfirm('إخراج مشارك', 'هل أنت متأكد من إخراج هذا الطالب من غرفة الحصة؟', 'إخراج الطالب', true, 'person_remove');
+        if (!ok) return;
+      }
       const res = await callGateway('moderate_participant', { target_identity: identity, mod_action: modAction });
       if (res.ok) {
         if (modAction === 'allow_speak') raisedHands.delete(identity);
         broadcastData({ type: 'mod_notice', target: identity, kind: modAction });
-        showToast(res.message || 'تم تطبيق الإجراء بنجاح.');
+        showToast(res.message || 'تم تطبيق الإجراء بنجاح.', 'check_circle');
         renderParticipantsList();
       } else {
-        showToast(res.message || 'تعذر تنفيذ الإجراء.');
+        showToast(res.message || 'تعذر تنفيذ الإجراء.', 'error');
       }
     }
 
     async function muteAllStudents() {
       const remotes = [];
       room.remoteParticipants.forEach(p => { if (parseRole(p) !== 'teacher') remotes.push(p); });
+      if (remotes.length === 0) {
+        showToast('لا يوجد طلبة متصلون حالياً لكتمهم.', 'info');
+        return;
+      }
       for (const p of remotes) {
         await callGateway('moderate_participant', { target_identity: p.identity, mod_action: 'mute_student' });
       }
       broadcastData({ type: 'mod_notice', target: '*', kind: 'mute_student' });
-      showToast('تم كتم مايكروفون جميع الطلبة بنجاح.');
+      showToast(`تم كتم مايكروفون جميع الطلبة (${remotes.length}) بنجاح.`, 'volume_off');
     }
 
     function toggleStudentWb(identity) {
@@ -926,7 +1266,7 @@
       else wbAllowedIds.add(identity);
       broadcastData({ type: 'wb_perm', allowedIds: Array.from(wbAllowedIds) });
       renderParticipantsList();
-      showToast(wbAllowedIds.has(identity) ? 'تم منح الطالب صلاحية الكتابة على السبورة.' : 'تم إلغاء صلاحية السبورة للطالب.');
+      showToast(wbAllowedIds.has(identity) ? 'تم منح الطالب صلاحية الكتابة على السبورة.' : 'تم إلغاء صلاحية السبورة للطالب.', 'edit_note');
     }
 
     async function toggleMic() {
@@ -938,8 +1278,9 @@
         if (!isTeacher && micOn) pendingMicTurns++;
         updateMediaButtons();
         renderVideoStage();
+        showToast(micOn ? 'تم فتح المايكروفون' : 'تم كتم المايكروفون', micOn ? 'mic' : 'mic_off', 1800);
       } catch (e) {
-        showToast('تعذر تشغيل المايكروفون — تحقق من الإذن أو اطلب من الأستاذ فتح المايك لك.');
+        showToast('تعذر تشغيل المايكروفون — تحقق من الإذن أو اطلب من الأستاذ فتح المايك لك.', 'mic_off');
       }
     }
 
@@ -951,8 +1292,9 @@
         camOn = next;
         updateMediaButtons();
         renderVideoStage();
+        showToast(camOn ? 'تم تشغيل الكاميرا' : 'تم إيقاف الكاميرا', camOn ? 'videocam' : 'videocam_off', 1800);
       } catch (e) {
-        showToast('تعذر تشغيل الكاميرا — تأكد من توصيل الكاميرا ومنح الصلاحية.');
+        showToast('تعذر تشغيل الكاميرا — تأكد من توصيل الكاميرا ومنح الصلاحية.', 'videocam_off');
       }
     }
 
@@ -965,8 +1307,9 @@
         if (screenOn) setStageMode('video');
         updateMediaButtons();
         renderVideoStage();
+        showToast(screenOn ? 'بدأت مشاركة الشاشة مع جميع الطلبة' : 'تم إيقاف مشاركة الشاشة', 'present_to_all');
       } catch (e) {
-        showToast('تم إلغاء مشاركة الشاشة أو غير مدعومة على هذا الجهاز.');
+        showToast('تم إلغاء مشاركة الشاشة أو غير مدعومة على هذا الجهاز.', 'cancel_presentation');
       }
     }
 
@@ -976,9 +1319,10 @@
       if (handRaised) {
         raisedHands.add(room.localParticipant.identity);
         pendingHandRaises++;
-        showToast('تم رفع يدك — سيلاحظ الأستاذ طلبك للمشاركة.');
+        showToast('تم رفع يدك — سيلاحظ الأستاذ طلبك للمشاركة.', 'front_hand');
       } else {
         raisedHands.delete(room.localParticipant.identity);
+        showToast('تم إنزال اليد.', 'front_hand', 1800);
       }
       broadcastData({ type: 'hand', identity: room.localParticipant.identity, name: CFG.participant_name, raised: handRaised });
       updateMediaButtons();
@@ -988,19 +1332,19 @@
     function updateMediaButtons() {
       const bm = document.getElementById('btnMic');
       bm.className = 'ctrl-btn ' + (micOn ? 'on' : 'off');
-      bm.innerHTML = (micOn ? '🎤' : '🔇') + ' <span class="lbl">' + (micOn ? 'المايك مفتوح' : 'المايك مغلق') + '</span>';
+      bm.innerHTML = `<span class="mi">${micOn ? 'mic' : 'mic_off'}</span><span class="lbl">${micOn ? 'المايك مفتوح' : 'المايك مغلق'}</span>`;
 
       const bc = document.getElementById('btnCam');
       bc.className = 'ctrl-btn ' + (camOn ? 'on' : 'off');
-      bc.innerHTML = '📷 <span class="lbl">' + (camOn ? 'الكاميرا تعمل' : 'الكاميرا مغلقة') + '</span>';
+      bc.innerHTML = `<span class="mi">${camOn ? 'videocam' : 'videocam_off'}</span><span class="lbl">${camOn ? 'الكاميرا تعمل' : 'الكاميرا مغلقة'}</span>`;
 
       const bs = document.getElementById('btnScreen');
       bs.className = 'ctrl-btn ' + (screenOn ? 'on' : '');
-      bs.innerHTML = '🖥️ <span class="lbl">' + (screenOn ? 'إيقاف المشاركة' : 'مشاركة الشاشة') + '</span>';
+      bs.innerHTML = `<span class="mi">${screenOn ? 'cancel_presentation' : 'present_to_all'}</span><span class="lbl">${screenOn ? 'إيقاف المشاركة' : 'مشاركة الشاشة'}</span>`;
 
       const bh = document.getElementById('btnHand');
       bh.className = 'ctrl-btn ' + (handRaised ? 'warn-on' : '');
-      bh.innerHTML = '✋ <span class="lbl">' + (handRaised ? 'إنزال اليد' : 'رفع اليد') + '</span>';
+      bh.innerHTML = `<span class="mi">front_hand</span><span class="lbl">${handRaised ? 'إنزال اليد' : 'رفع اليد'}</span>`;
     }
 
     async function unlockRoomAudio() {
@@ -1008,7 +1352,7 @@
       try {
         await room.startAudio();
         document.getElementById('audioUnlockBtn').classList.remove('show');
-        showToast('تم تفعيل صوت الفصل الافتراضي.');
+        showToast('تم تفعيل صوت الفصل الافتراضي.', 'volume_up');
       } catch (_) {}
     }
 
@@ -1038,11 +1382,12 @@
       if (!text) return;
       inp.value = '';
       const res = await callGateway('send_message', { body: text });
+      if (res.session_ended) { handleSessionEnded('teacher_left'); return; }
       if (res.ok && res.message_item) {
         appendChatMessage(res.message_item);
         broadcastData({ type: 'chat', item: res.message_item });
       } else {
-        showToast(res.message || 'تعذر إرسال الرسالة.');
+        showToast(res.message || 'تعذر إرسال الرسالة.', 'error');
       }
     }
 
@@ -1054,7 +1399,7 @@
         chatLocked = next;
         applyChatLockUi();
         broadcastData({ type: 'chat_lock', locked: chatLocked });
-        showToast(chatLocked ? 'تم قفل الدردشة عن الطلبة.' : 'تم فتح الدردشة للطلبة.');
+        showToast(chatLocked ? 'تم قفل الدردشة عن الطلبة.' : 'تم فتح الدردشة للطلبة.', chatLocked ? 'lock' : 'lock_open');
       }
     }
 
@@ -1067,7 +1412,7 @@
       pb.textContent = String(activeCount);
 
       if (pollsState.length === 0) {
-        list.innerHTML = '<div style="text-align:center;color:#94A3B8;font-size:12px;padding:18px;">لا توجد أسئلة تفاعلية بعد في هذه الحصة.</div>';
+        list.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px;">لا توجد أسئلة تفاعلية بعد في هذه الحصة.</div>';
         return;
       }
 
@@ -1077,7 +1422,7 @@
         const total = Math.max(0, Number(p.total_votes || 0));
         let html = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
             <div class="poll-q">${escapeHtml(p.question)}</div>
-            <span style="font-size:10.5px;color:${p.is_closed ? '#94A3B8' : '#34D399'};font-weight:800;">${p.is_closed ? 'مغلق' : 'مفتوح'}</span>
+            <span style="font-size:10.5px;color:${p.is_closed ? 'var(--muted)' : 'var(--primary)'};font-weight:800;">${p.is_closed ? 'مغلق' : 'مفتوح'}</span>
           </div>`;
 
         (p.options || []).forEach((opt, idx) => {
@@ -1086,14 +1431,14 @@
           const voted = p.my_vote === idx;
           html += `<div class="poll-opt ${voted ? 'voted' : ''}" onclick="votePoll('${escapeAttr(p.id)}', ${idx})">
               <div class="poll-bar" style="width:${pct}%"></div>
-              <span>${voted ? '✅ ' : ''}${escapeHtml(opt)}</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;">${voted ? '<span class="mi mi-sm" style="color:var(--primary)">check_circle</span>' : ''}${escapeHtml(opt)}</span>
               <span>${pct}% (${cnt})</span>
             </div>`;
         });
 
-        html += `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94A3B8;">
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);">
             <span>إجمالي المشاركين: ${total}</span>
-            ${isTeacher && !p.is_closed ? `<button class="mini-btn danger" onclick="closePoll('${escapeAttr(p.id)}')">إغلاق السؤال</button>` : ''}
+            ${isTeacher && !p.is_closed ? `<button class="mini-btn danger" onclick="closePoll('${escapeAttr(p.id)}')"><span class="mi mi-sm">stop_circle</span>إغلاق</button>` : ''}
           </div>`;
         card.innerHTML = html;
         list.appendChild(card);
@@ -1102,7 +1447,7 @@
 
     async function quickPresetPoll(kind) {
       const q = kind === 1 ? 'هل الشرح واضح ومفهوم حتى الآن؟' : 'هل أنتم مستعدون لحل التمرين التطبيقي؟';
-      const opts = kind === 1 ? ['نعم، واضح تماماً ✅', 'أحتاج إعادة سريعة 🔁', 'عندي سؤال ✋'] : ['نعم جاهز 🚀', 'أحتاج دقيقة إضافية ⏳'];
+      const opts = kind === 1 ? ['نعم، واضح تماماً', 'أحتاج إعادة سريعة', 'عندي سؤال'] : ['نعم جاهز الآن', 'أحتاج دقيقة إضافية'];
       await publishPoll(q, opts);
     }
 
@@ -1113,7 +1458,7 @@
       const o3 = (document.getElementById('pollOpt3').value || '').trim();
       const opts = [o1, o2, o3].filter(Boolean);
       if (q.length < 3 || opts.length < 2) {
-        showToast('اكتب السؤال مع خيارين على الأقل.');
+        showToast('اكتب السؤال مع خيارين على الأقل.', 'warning');
         return;
       }
       const ok = await publishPoll(q, opts);
@@ -1131,10 +1476,10 @@
         pollsState.unshift(res.poll);
         renderPolls();
         broadcastData({ type: 'poll_new', poll: res.poll });
-        showToast('تم إرسال السؤال التفاعلي لجميع الطلبة.');
+        showToast('تم إرسال السؤال التفاعلي لجميع الطلبة.', 'poll');
         return true;
       }
-      showToast(res.message || 'تعذر إنشاء السؤال.');
+      showToast(res.message || 'تعذر إنشاء السؤال.', 'error');
       return false;
     }
 
@@ -1149,9 +1494,9 @@
         poll.my_vote = idx;
         renderPolls();
         broadcastData({ type: 'poll_update', poll_id: pollId, counts: res.counts, total_votes: res.total_votes });
-        showToast('تم تسجيل مشاركتك بنجاح!');
+        showToast('تم تسجيل إجابتك بنجاح!', 'check_circle');
       } else {
-        showToast(res.message || 'تعذر تسجيل إجابتك.');
+        showToast(res.message || 'تعذر تسجيل إجابتك.', 'error');
       }
     }
 
@@ -1162,22 +1507,24 @@
         if (p) p.is_closed = true;
         renderPolls();
         broadcastData({ type: 'poll_close', poll_id: pollId });
+        showToast('تم إغلاق السؤال التفاعلي.', 'stop_circle');
       }
     }
 
     // =========================================================================
-    // 6. REAL-TIME SYNCED INTERACTIVE WHITEBOARD (Normalized 0..1 coords)
+    // 6. REAL-TIME SYNCED INTERACTIVE WHITEBOARD
     // =========================================================================
     const wbCanvas = document.getElementById('wbCanvas');
     const wbCtx = wbCanvas.getContext('2d');
-    let wbPages = [{ bg: 'blank', ops: [] }]; // bg: 'blank' | 'ruled' | 'grid'
+    let wbPages = [{ bg: 'blank', ops: [] }];
     let wbPageIdx = 0;
     let wbTool = 'pen';
-    let wbColor = '#111827';
+    let wbColor = '#1E232C';
     let wbSize = 3;
     let wbDrawing = false;
     let wbCurrentOp = null;
     let wbSaveTimer = null;
+    let wbPendingTextPos = null;
 
     function wbCanDraw() {
       if (isTeacher) return true;
@@ -1186,7 +1533,7 @@
 
     function updateWbPermissionUi() {
       const can = wbCanDraw();
-      document.getElementById('wbReadonlyPill').style.display = can ? 'none' : 'block';
+      document.getElementById('wbReadonlyPill').style.display = can ? 'none' : 'inline-flex';
       document.getElementById('wbTeacherTools').style.display = isTeacher ? 'inline-flex' : 'none';
       wbCanvas.style.cursor = can ? 'crosshair' : 'default';
     }
@@ -1218,6 +1565,13 @@
 
     function wbUpdatePageIndicator() {
       document.getElementById('wbPageIndicator').textContent = (wbPageIdx + 1) + ' / ' + wbPages.length;
+      const prev = document.getElementById('btnWbPrev');
+      const next = document.getElementById('btnWbNext');
+      if (prev) prev.disabled = wbPageIdx <= 0;
+      if (next) next.disabled = wbPageIdx >= wbPages.length - 1;
+      const bg = (wbPages[wbPageIdx] && wbPages[wbPageIdx].bg) || 'blank';
+      const lbl = document.getElementById('wbBgLabel');
+      if (lbl) lbl.textContent = bg === 'ruled' ? 'مسطّرة' : bg === 'grid' ? 'شبكة' : 'أبيض';
     }
 
     function wbCycleBg() {
@@ -1225,25 +1579,39 @@
       const cur = wbPages[wbPageIdx].bg || 'blank';
       const next = cur === 'blank' ? 'ruled' : cur === 'ruled' ? 'grid' : 'blank';
       wbPages[wbPageIdx].bg = next;
+      wbUpdatePageIndicator();
       wbRender();
       broadcastData({ type: 'wb_bg', page: wbPageIdx, bg: next });
       wbScheduleSave();
+      showToast(next === 'ruled' ? 'خلفية السبورة: دفتر مسطّر' : next === 'grid' ? 'خلفية السبورة: شبكة مربعات بيانية' : 'خلفية السبورة: أبيض نقي', 'grid_on', 1800);
     }
 
     function wbUndo() {
       if (!isTeacher) return;
+      if (wbPages[wbPageIdx].ops.length === 0) {
+        showToast('لا توجد خطوات للتراجع في هذه الصفحة.', 'undo', 1800);
+        return;
+      }
       wbPages[wbPageIdx].ops.pop();
       wbRender();
       broadcastData({ type: 'wb_undo', page: wbPageIdx });
       wbScheduleSave();
+      showToast('تم التراجع عن آخر خطوة.', 'undo', 1400);
     }
 
-    function wbClear() {
-      if (!isTeacher || !confirm('مسح محتوى الصفحة الحالية من السبورة؟')) return;
+    async function wbClear() {
+      if (!isTeacher) return;
+      if (wbPages[wbPageIdx].ops.length === 0) {
+        showToast('الصفحة فارغة بالفعل.', 'info', 1600);
+        return;
+      }
+      const ok = await showConfirm('مسح السبورة', 'هل تريد مسح جميع الرسومات في الصفحة الحالية من السبورة؟', 'مسح الصفحة', true, 'delete_outline');
+      if (!ok) return;
       wbPages[wbPageIdx].ops = [];
       wbRender();
       broadcastData({ type: 'wb_clear', page: wbPageIdx });
       wbScheduleSave();
+      showToast('تم مسح الصفحة الحالية بنجاح.', 'delete_outline', 1800);
     }
 
     function wbPrevPage() {
@@ -1265,20 +1633,30 @@
     }
 
     function wbAddPage() {
-      if (!isTeacher || wbPages.length >= 12) return;
+      if (!isTeacher) return;
+      if (wbPages.length >= 12) { showToast('الحد الأقصى هو 12 صفحة للسبورة.', 'warning'); return; }
       wbPages.push({ bg: 'blank', ops: [] });
       wbPageIdx = wbPages.length - 1;
       wbUpdatePageIndicator();
       wbRender();
       broadcastData({ type: 'wb_page', page: wbPageIdx, total: wbPages.length });
       wbScheduleSave();
+      showToast(`تمت إضافة الصفحة رقم ${wbPages.length}.`, 'note_add', 1800);
     }
 
     function wbExportPng() {
-      const a = document.createElement('a');
-      a.href = wbCanvas.toDataURL('image/png');
-      a.download = 'whiteboard-page-' + (wbPageIdx + 1) + '.png';
-      a.click();
+      try {
+        const dataUrl = wbCanvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `nawatuk-board-page-${wbPageIdx + 1}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`تم تصدير لقطة الصفحة (${wbPageIdx + 1}) بصيغة PNG.`, 'download');
+      } catch (e) {
+        showToast('تعذر تصدير صورة السبورة.', 'error');
+      }
     }
 
     function wbScheduleSave() {
@@ -1287,7 +1665,7 @@
       wbSaveTimer = setTimeout(() => {
         const compact = wbPages.map(p => ({ bg: p.bg, ops: p.ops.slice(-180) }));
         callGateway('save_whiteboard', { snapshot: { pageIdx: wbPageIdx, pages: compact } });
-      }, 2400);
+      }, 2200);
     }
 
     function wbGetNormPos(ev) {
@@ -1297,8 +1675,6 @@
         Math.round(((ev.clientY - rect.top) / rect.height) * 10000) / 10000,
       ];
     }
-
-    let wbPendingTextPos = null;
 
     function wbCommitText() {
       const inp = document.getElementById('wbTextInput');
@@ -1383,8 +1759,8 @@
 
     function wbDrawOp(op, w, h) {
       wbCtx.save();
-      wbCtx.strokeStyle = op.c || '#111827';
-      wbCtx.fillStyle = op.c || '#111827';
+      wbCtx.strokeStyle = op.c || '#1E232C';
+      wbCtx.fillStyle = op.c || '#1E232C';
       wbCtx.lineWidth = op.s || 3;
       wbCtx.lineCap = 'round';
       wbCtx.lineJoin = 'round';
@@ -1393,25 +1769,18 @@
       if (op.pts && op.pts.length > 0) {
         wbCtx.beginPath();
         wbCtx.moveTo(op.pts[0][0] * w, op.pts[0][1] * h);
-        for (let i = 1; i < op.pts.length; i++) {
-          wbCtx.lineTo(op.pts[i][0] * w, op.pts[i][1] * h);
-        }
+        for (let i = 1; i < op.pts.length; i++) wbCtx.lineTo(op.pts[i][0] * w, op.pts[i][1] * h);
         if (op.pts.length === 1) wbCtx.lineTo(op.pts[0][0] * w + 0.5, op.pts[0][1] * h + 0.5);
         wbCtx.stroke();
       } else if (op.t === 'line' || op.t === 'arrow') {
         const x1 = op.x1 * w, y1 = op.y1 * h, x2 = op.x2 * w, y2 = op.y2 * h;
-        wbCtx.beginPath();
-        wbCtx.moveTo(x1, y1);
-        wbCtx.lineTo(x2, y2);
-        wbCtx.stroke();
+        wbCtx.beginPath(); wbCtx.moveTo(x1, y1); wbCtx.lineTo(x2, y2); wbCtx.stroke();
         if (op.t === 'arrow') {
           const ang = Math.atan2(y2 - y1, x2 - x1);
           const head = 12 + (op.s || 3);
           wbCtx.beginPath();
-          wbCtx.moveTo(x2, y2);
-          wbCtx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
-          wbCtx.moveTo(x2, y2);
-          wbCtx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+          wbCtx.moveTo(x2, y2); wbCtx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+          wbCtx.moveTo(x2, y2); wbCtx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
           wbCtx.stroke();
         }
       } else if (op.t === 'rect') {
@@ -1421,9 +1790,7 @@
         const ry = Math.abs(op.y2 - op.y1) * h / 2;
         const cx = ((op.x1 + op.x2) / 2) * w;
         const cy = ((op.y1 + op.y2) / 2) * h;
-        wbCtx.beginPath();
-        wbCtx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
-        wbCtx.stroke();
+        wbCtx.beginPath(); wbCtx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2); wbCtx.stroke();
       } else if (op.t === 'text' && op.text) {
         wbCtx.font = `700 ${Math.max(16, (op.s || 3) * 4 + 12)}px Cairo, Tahoma, sans-serif`;
         wbCtx.textAlign = 'right';
@@ -1443,7 +1810,7 @@
       const page = wbPages[wbPageIdx] || { bg: 'blank', ops: [] };
       if (page.bg === 'ruled' || page.bg === 'grid') {
         wbCtx.save();
-        wbCtx.strokeStyle = '#E2E8F0';
+        wbCtx.strokeStyle = '#E2ECE7';
         wbCtx.lineWidth = 1;
         const step = 30;
         for (let y = step; y < h; y += step) {
@@ -1466,13 +1833,15 @@
     });
 
     // =========================================================================
-    // 7. DUAL MP4 RECORDING (Cloud Egress OR Local MediaRecorder -> R2)
+    // 7. DUAL MP4 RECORDING -> CLOUDFLARE R2
     // =========================================================================
     function updateRecUi() {
       const btn = document.getElementById('btnRecord');
       const badge = document.getElementById('recBadge');
       btn.className = 'ctrl-btn ' + (isRecording ? 'rec-on' : '');
-      btn.innerHTML = isRecording ? '⏹ <span class="lbl">إيقاف التسجيل</span>' : '⏺ <span class="lbl">تسجيل الدرس</span>';
+      btn.innerHTML = isRecording
+        ? '<span class="mi">stop_circle</span><span class="lbl">إيقاف التسجيل</span>'
+        : '<span class="mi">fiber_manual_record</span><span class="lbl">تسجيل الدرس</span>';
       badge.classList.toggle('active', isRecording);
     }
 
@@ -1480,32 +1849,28 @@
       if (!isTeacher) return;
       if (!isRecording) {
         const res = await callGateway('start_recording');
-        if (!res.ok) {
-          showToast(res.message || 'تعذر بدء التسجيل.');
-          return;
-        }
+        if (!res.ok) { showToast(res.message || 'تعذر بدء التسجيل.', 'error'); return; }
         recordingMode = res.mode || 'local_browser';
         if (recordingMode === 'cloud_egress') {
           startRecTimer();
-          showToast(res.message || 'بدأ التسجيل السحابي بصيغة MP4.');
+          showToast(res.message || 'بدأ التسجيل السحابي بصيغة MP4.', 'fiber_manual_record');
           return;
         }
-        // Local browser recording -> auto upload to R2
         try {
           await startLocalMediaRecorder();
           startRecTimer();
-          showToast('بدأ تسجيل الدرس — سيُرفع تلقائياً للأرشيف عند الإيقاف.');
+          showToast('بدأ تسجيل الدرس — سيُرفع تلقائياً إلى الأرشيف السحابي عند الإيقاف.', 'fiber_manual_record');
         } catch (e) {
-          showToast('تعذر بدء التسجيل المحلي (تأكد من موافقة مشاركة الشاشة أو المايك).');
+          showToast('تعذر بدء التسجيل المحلي — تحقق من موافقة الشاشة أو المايك.', 'error');
           recordingMode = null;
         }
       } else {
         stopRecTimer();
         if (recordingMode === 'cloud_egress') {
           const res = await callGateway('stop_recording');
-          showToast(res.message || 'تم إيقاف التسجيل وحفظه في الأرشيف.');
+          showToast(res.message || 'تم إيقاف التسجيل وحفظه في الأرشيف.', 'check_circle');
         } else if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-          showToast('جاري تجهيز ورفع تسجيل الدرس إلى الأرشيف...');
+          showToast('جاري تجهيز ورفع تسجيل الدرس إلى الأرشيف...', 'cloud_upload');
           mediaRecorder.stop();
         }
         recordingMode = null;
@@ -1518,9 +1883,7 @@
       updateRecUi();
       recTimerInterval = setInterval(() => {
         const sec = Math.floor((Date.now() - recStartMs) / 1000);
-        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-        const ss = String(sec % 60).padStart(2, '0');
-        document.getElementById('recTimer').textContent = 'تسجيل ' + mm + ':' + ss;
+        document.getElementById('recTimer').textContent = 'تسجيل ' + formatMMSS(sec);
       }, 1000);
     }
 
@@ -1534,17 +1897,13 @@
       recChunks = [];
       recStreamsToStop = [];
       let videoStream = null;
-
       if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function') {
         try {
           videoStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: true });
           recStreamsToStop.push(videoStream);
-        } catch (_) {
-          videoStream = null;
-        }
+        } catch (_) { videoStream = null; }
       }
       if (!videoStream) {
-        // Fallback: capture interactive whiteboard canvas
         setStageMode('wb');
         wbResize();
         wbRender();
@@ -1563,12 +1922,7 @@
       audioTracks.forEach(t => tracks.push(t));
 
       const combined = new MediaStream(tracks);
-      const candidates = [
-        'video/mp4;codecs=avc1,mp4a.40.2',
-        'video/mp4',
-        'video/webm;codecs=vp8,opus',
-        'video/webm',
-      ];
+      const candidates = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
       let mime = '';
       for (const c of candidates) {
         if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) { mime = c; break; }
@@ -1583,10 +1937,7 @@
         const ext = blobType === 'video/mp4' ? 'mp4' : 'webm';
         const blob = new Blob(recChunks, { type: blobType });
         recChunks = [];
-        if (blob.size < 1024) {
-          showToast('التسجيل قصير جداً ولم يتم رفعه.');
-          return;
-        }
+        if (blob.size < 1024) { showToast('التسجيل قصير جداً ولم يتم رفعه.', 'warning'); return; }
         await uploadRecordingBlob(blob, ext, durationSec);
       };
       mediaRecorder.start(2000);
@@ -1601,25 +1952,19 @@
         fd.append('file', blob, `lesson.${ext}`);
         const res = await fetch(CFG.upload_url, {
           method: 'POST',
-          headers: {
-            'apikey': CFG.anon_key || '',
-            'x-vc-ticket': CFG.room_ticket,
-          },
+          headers: { 'apikey': CFG.anon_key || '', 'x-vc-ticket': CFG.room_ticket },
           body: fd,
         });
         const data = await res.json();
-        if (data && data.ok) {
-          showToast(data.message || 'تم رفع تسجيل الدرس وحفظه في الأرشيف بنجاح!', 5000);
-        } else {
-          showToast((data && data.message) || 'تعذر رفع تسجيل الدرس.');
-        }
+        if (data && data.ok) showToast(data.message || 'تم رفع تسجيل الدرس للأرشيف بنجاح!', 'cloud_done', 5000);
+        else showToast((data && data.message) || 'تعذر رفع تسجيل الدرس.', 'error');
       } catch (e) {
-        showToast('حدث خطأ في الاتصال أثناء رفع التسجيل.');
+        showToast('حدث خطأ في الاتصال أثناء رفع التسجيل.', 'error');
       }
     }
 
     // =========================================================================
-    // 8. DATA CHANNEL HANDLER & ROOM LIFECYCLE
+    // 8. DATA CHANNEL SYNC & LIFECYCLE
     // =========================================================================
     function handleIncomingData(payload) {
       let msg;
@@ -1633,12 +1978,49 @@
         case 'chat_lock':
           chatLocked = Boolean(msg.locked);
           applyChatLockUi();
-          showToast(chatLocked ? 'قام الأستاذ بقفل الدردشة مؤقتاً.' : 'تم فتح الدردشة.');
+          showToast(chatLocked ? 'قام الأستاذ بقفل الدردشة مؤقتاً.' : 'تم فتح الدردشة.', chatLocked ? 'lock' : 'lock_open');
+          break;
+        case 'teacher_left':
+          if (!isTeacher) {
+            teacherAbsent = true;
+            graceRemainingSec = Math.max(10, Number(msg.graceSec || 120));
+            updateTeacherAbsentBanner();
+            showToast('غادر الأستاذ مؤقتاً — تم إيقاف الدردشة لحين عودته.', 'warning', 4500);
+          }
+          break;
+        case 'teacher_returned':
+          if (!isTeacher) {
+            teacherAbsent = false;
+            graceRemainingSec = 0;
+            updateTeacherAbsentBanner();
+            showToast('عاد الأستاذ إلى الغرفة — استأنفنا الحصة!', 'check_circle', 3200);
+          }
+          break;
+        case 'sync_snapshot':
+          if (!isTeacher) {
+            if (Array.isArray(msg.pages) && msg.pages.length > 0) {
+              wbPages = msg.pages;
+              wbPageIdx = Math.min(wbPages.length - 1, Math.max(0, Number(msg.pageIdx || 0)));
+              wbUpdatePageIndicator();
+            }
+            if (Array.isArray(msg.allowedIds)) {
+              wbAllowedIds = new Set(msg.allowedIds);
+              updateWbPermissionUi();
+            }
+            if (typeof msg.chatLocked === 'boolean') {
+              chatLocked = msg.chatLocked;
+              applyChatLockUi();
+            }
+            if (msg.mode === 'wb' || msg.mode === 'video') {
+              setStageMode(msg.mode, true);
+            }
+            if (stageMode === 'wb') wbRender();
+          }
           break;
         case 'hand':
           if (msg.raised) {
             raisedHands.add(msg.identity);
-            if (isTeacher) showToast('✋ رفع الطالب ' + (msg.name || '') + ' يده للمشاركة.');
+            if (isTeacher) showToast('رفع الطالب ' + (msg.name || '') + ' يده للمشاركة.', 'front_hand');
           } else {
             raisedHands.delete(msg.identity);
           }
@@ -1650,14 +2032,14 @@
               handRaised = false;
               raisedHands.delete(CFG.participant_identity);
               updateMediaButtons();
-              showToast('🎤 سمح لك الأستاذ بالتحدث الآن — اضغط على زر المايك للتكلم.', 4800);
+              showToast('سمح لك الأستاذ بالتحدث الآن — اضغط على زر المايك للتكلم.', 'mic', 4800);
             } else if (msg.kind === 'mute_student') {
               if (room && micOn) {
                 room.localParticipant.setMicrophoneEnabled(false).catch(() => {});
                 micOn = false;
                 updateMediaButtons();
               }
-              showToast('🔇 قام الأستاذ بكتم المايكروفون.');
+              showToast('قام الأستاذ بكتم المايكروفون.', 'mic_off');
             }
           }
           break;
@@ -1665,7 +2047,7 @@
           if (msg.poll && !pollsState.some(x => x.id === msg.poll.id)) {
             pollsState.unshift({ ...msg.poll, my_vote: -1 });
             renderPolls();
-            showToast('📊 سؤال تفاعلي جديد من الأستاذ — افتح تبويب «التفاعل» للإجابة!', 4500);
+            showToast('سؤال تفاعلي جديد من الأستاذ — افتح تبويب «التفاعل» للإجابة!', 'poll', 4500);
           }
           break;
         case 'poll_update': {
@@ -1687,7 +2069,7 @@
           wbAllowedIds = new Set(Array.isArray(msg.allowedIds) ? msg.allowedIds : []);
           updateWbPermissionUi();
           if (!isTeacher && wbAllowedIds.has(CFG.participant_identity)) {
-            showToast('✏️ منحك الأستاذ إذن الكتابة على السبورة التفاعلية!');
+            showToast('منحك الأستاذ إذن الكتابة على السبورة التفاعلية!', 'edit_note');
           }
           break;
         case 'wb_op': {
@@ -1702,6 +2084,7 @@
           const idx = Math.max(0, Number(msg.page || 0));
           while (wbPages.length <= idx) wbPages.push({ bg: 'blank', ops: [] });
           wbPages[idx].bg = msg.bg || 'blank';
+          wbUpdatePageIndicator();
           if (idx === wbPageIdx) wbRender();
           break;
         }
@@ -1729,14 +2112,33 @@
     }
 
     async function leaveRoom() {
-      if (isRecording && !confirm('التسجيل قيد العمل — هل تريد المغادرة وإيقاف التسجيل؟')) return;
-      await sendHeartbeat(true);
-      closeToApp();
+      if (isTeacher) {
+        const msg = isRecording
+          ? 'التسجيل قيد العمل! عند مغادرتك سيتوقف التسجيل وتُغلق الدردشة وتنتهي الحصة تلقائياً خلال دقيقتين إن لم تعد.'
+          : 'عند مغادرتك ستُوقف الدردشة وحساب الوقت للطلبة، وستُغلق الحصة تلقائياً بعد دقيقتين إن لم تعد. هل تريد المغادرة؟';
+        const ok = await showConfirm('مغادرة الحصة مؤقتاً', msg, 'مغادرة الآن', false, 'logout');
+        if (!ok) return;
+        broadcastData({ type: 'teacher_left', graceSec: 120 });
+        await callGateway('teacher_leaving', {}, true);
+        closeToApp();
+      } else {
+        const ok = await showConfirm('مغادرة الفصل الافتراضي', 'هل تريد مغادرة الحصة والعودة إلى تطبيق مدرستك؟', 'مغادرة', false, 'logout');
+        if (!ok) return;
+        await sendHeartbeat(true);
+        closeToApp();
+      }
     }
 
     async function endSessionForAll() {
       if (!isTeacher) return;
-      if (!confirm('سيتم إنهاء الحصة الافتراضية لجميع الطلبة وحفظ سجل الحضور والتفاعل نهائياً. هل تريد المتابعة؟')) return;
+      const ok = await showConfirm(
+        'إنهاء الحصة للجميع',
+        'سيتم إغلاق الغرفة فوراً لجميع الطلبة وحفظ سجل الحضور والتفاعل نهائياً. هل تريد المتابعة؟',
+        'إنهاء الحصة نهائياً',
+        true,
+        'call_end',
+      );
+      if (!ok) return;
       if (isRecording && mediaRecorder && mediaRecorder.state !== 'inactive') {
         mediaRecorder.stop();
         await new Promise(r => setTimeout(r, 1200));
@@ -1746,18 +2148,39 @@
     }
 
     async function sendHeartbeat(isLeaving = false) {
-      if (!CFG || isTeacher) return;
-      const payload = {
-        delta_seconds: isLeaving ? 10 : 30,
-        add_hand_raise: pendingHandRaises,
-        add_mic_turn: pendingMicTurns,
-        add_wb_turn: pendingWbTurns,
-        is_leaving: isLeaving,
-      };
-      pendingHandRaises = 0;
-      pendingMicTurns = 0;
-      pendingWbTurns = 0;
-      await callGateway('heartbeat', payload, isLeaving);
+      if (!CFG || sessionEndedHandled) return;
+      const payload = isTeacher
+        ? {}
+        : {
+            delta_seconds: isLeaving ? 10 : 30,
+            add_hand_raise: pendingHandRaises,
+            add_mic_turn: pendingMicTurns,
+            add_wb_turn: pendingWbTurns,
+            is_leaving: isLeaving,
+          };
+      if (!isTeacher) {
+        pendingHandRaises = 0;
+        pendingMicTurns = 0;
+        pendingWbTurns = 0;
+      }
+
+      const res = await callGateway('heartbeat', payload, isLeaving);
+      if (isLeaving) return;
+      if (res && res.session_ended) {
+        handleSessionEnded(res.end_reason || 'max_duration');
+        return;
+      }
+      if (res && typeof res.remaining_sec === 'number') {
+        remainingSec = res.remaining_sec;
+      }
+      if (!isTeacher && res) {
+        teacherAbsent = Boolean(res.teacher_absent);
+        graceRemainingSec = Number(res.grace_remaining_sec || 0);
+        updateTeacherAbsentBanner();
+        if (res.active_stage_mode && res.active_stage_mode !== stageMode) {
+          setStageMode(res.active_stage_mode, true);
+        }
+      }
     }
 
     function escapeHtml(s) {
@@ -1773,7 +2196,7 @@
     async function boot() {
       CFG = decodeConfigFromHash();
       if (!CFG || !CFG.ws_url || !CFG.livekit_token || !CFG.room_ticket) {
-        setOverlay(true, '🏫', 'بوابة الفصول الافتراضية — منظومة نواتك',
+        setOverlay(true, 'school', 'بوابة الفصول الافتراضية — منظومة نواتك',
           'يرجى الدخول إلى الحصة الافتراضية من داخل تطبيق «إدارتك» أو «مدرستك» لضمان التحقق الآمن من الهوية والشعبة.', false);
         return;
       }
@@ -1784,7 +2207,9 @@
       document.getElementById('sessionSub').textContent =
         [sess.subject, sess.class_name, sess.teacher_name ? ('أ. ' + sess.teacher_name) : ''].filter(Boolean).join(' • ');
 
-      // Role-specific controls
+      // Role UI
+      document.getElementById('teacherStageSwitch').style.display = isTeacher ? 'flex' : 'none';
+      document.getElementById('studentSyncPill').style.display = isTeacher ? 'none' : 'inline-flex';
       document.getElementById('btnScreen').style.display = isTeacher ? 'inline-flex' : 'none';
       document.getElementById('btnEndAll').style.display = isTeacher ? 'inline-flex' : 'none';
       document.getElementById('btnRecord').style.display = (isTeacher && CFG.recording_enabled !== false) ? 'inline-flex' : 'none';
@@ -1794,9 +2219,23 @@
       if (window.innerWidth < 860) document.getElementById('sidePanel').classList.add('collapsed');
       updateWbPermissionUi();
 
-      // Load room state (chat, polls, whiteboard snapshot)
+      // Load room state
       const st = await callGateway('room_state');
       if (st && st.ok) {
+        if (st.lifecycle && st.lifecycle.ended) {
+          handleSessionEnded(st.lifecycle.end_reason || 'max_duration');
+          return;
+        }
+        if (st.lifecycle && typeof st.lifecycle.remaining_sec === 'number') {
+          remainingSec = st.lifecycle.remaining_sec;
+        } else {
+          remainingSec = Math.min(50, Number(sess.duration_minutes || 45)) * 60;
+        }
+        if (!isTeacher && st.lifecycle && st.lifecycle.teacher_absent) {
+          teacherAbsent = true;
+          graceRemainingSec = Number(st.lifecycle.grace_remaining_sec || 120);
+          updateTeacherAbsentBanner();
+        }
         chatLocked = Boolean(st.session && st.session.chat_locked);
         applyChatLockUi();
         (st.messages || []).forEach(appendChatMessage);
@@ -1807,6 +2246,11 @@
           wbPageIdx = Math.min(wbPages.length - 1, Number(st.session.whiteboard_snapshot.pageIdx || 0));
           wbUpdatePageIndicator();
         }
+        if (st.session && st.session.active_stage_mode === 'wb') {
+          setStageMode('wb', true);
+        }
+      } else {
+        remainingSec = Math.min(50, Number(sess.duration_minutes || 45)) * 60;
       }
 
       // Connect WebRTC Room
@@ -1818,7 +2262,7 @@
           publishDefaults: { simulcast: true },
         });
 
-        room.on(LK.RoomEvent.TrackSubscribed, (track, pub, participant) => {
+        room.on(LK.RoomEvent.TrackSubscribed, (track) => {
           if (track.kind === LK.Track.Kind.Audio) {
             const el = track.attach();
             el.autoplay = true;
@@ -1835,26 +2279,48 @@
         room.on(LK.RoomEvent.TrackMuted, () => renderVideoStage());
         room.on(LK.RoomEvent.TrackUnmuted, () => renderVideoStage());
         room.on(LK.RoomEvent.ActiveSpeakersChanged, () => renderVideoStage());
+
         room.on(LK.RoomEvent.ParticipantConnected, (p) => {
-          showToast('انضم ' + (p.name || 'مشارك') + ' إلى الحصة.');
+          showToast('انضم ' + (p.name || 'مشارك') + ' إلى الحصة.', 'person_add');
+          if (isTeacher) {
+            // Instantly sync current stage mode, whiteboard & chat lock to the newcomer!
+            setTimeout(() => {
+              broadcastData({
+                type: 'sync_snapshot',
+                mode: stageMode,
+                pageIdx: wbPageIdx,
+                pages: wbPages.map(pg => ({ bg: pg.bg, ops: pg.ops.slice(-120) })),
+                allowedIds: Array.from(wbAllowedIds),
+                chatLocked,
+              });
+            }, 600);
+          } else if (parseRole(p) === 'teacher') {
+            teacherAbsent = false;
+            graceRemainingSec = 0;
+            updateTeacherAbsentBanner();
+          }
           renderVideoStage();
         });
+
         room.on(LK.RoomEvent.ParticipantDisconnected, (p) => {
           raisedHands.delete(p.identity);
+          if (!isTeacher && parseRole(p) === 'teacher') {
+            // Teacher disconnected -> immediately pause student chat & show 2-minute countdown
+            teacherAbsent = true;
+            graceRemainingSec = 120;
+            updateTeacherAbsentBanner();
+            showToast('انقطع اتصال الأستاذ — تم إيقاف الدردشة مؤقتاً لحين عودته.', 'warning', 4500);
+          }
           renderVideoStage();
         });
+
         room.on(LK.RoomEvent.DataReceived, (payload) => handleIncomingData(payload));
         room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => {
           document.getElementById('audioUnlockBtn').classList.toggle('show', !room.canPlaybackAudio);
         });
-        room.on(LK.RoomEvent.Reconnecting, () => showToast('انقطع الاتصال مؤقتاً — جاري إعادة الربط تلقائياً...'));
-        room.on(LK.RoomEvent.Reconnected, () => showToast('تمت استعادة الاتصال بالحصة بنجاح.'));
-        room.on(LK.RoomEvent.Disconnected, () => {
-          clearInterval(heartbeatInterval);
-          clearInterval(clockInterval);
-          setOverlay(true, '✅', 'انتهت الحصة الافتراضية',
-            'تم حفظ حضورك وتفاعلك بنجاح. يمكنك العودة إلى التطبيق أو مشاهدة التسجيل عند توفره في الأرشيف.', true);
-        });
+        room.on(LK.RoomEvent.Reconnecting, () => showToast('انقطع الاتصال مؤقتاً — جاري إعادة الربط تلقائياً...', 'sync'));
+        room.on(LK.RoomEvent.Reconnected, () => showToast('تمت استعادة الاتصال بالحصة بنجاح.', 'check_circle'));
+        room.on(LK.RoomEvent.Disconnected, () => handleSessionEnded('ended'));
 
         await room.connect(CFG.ws_url, CFG.livekit_token);
         setOverlay(false);
@@ -1863,32 +2329,57 @@
           document.getElementById('audioUnlockBtn').classList.add('show');
         }
 
-        // Teacher auto-tries mic (graceful if no mic present)
         if (isTeacher) {
+          broadcastData({ type: 'teacher_returned' });
           try {
             await room.localParticipant.setMicrophoneEnabled(true);
             micOn = true;
           } catch (_) { micOn = false; }
         }
         updateMediaButtons();
+        wbUpdatePageIndicator();
         renderVideoStage();
 
-        // Start session timer & 30s student attendance heartbeat
-        sessionStartMs = Date.now();
+        // 1-second Countdown Clock (Max 50m + Teacher-Absence 2m grace timer)
+        document.getElementById('clockText').textContent = formatMMSS(remainingSec);
         clockInterval = setInterval(() => {
-          const sec = Math.floor((Date.now() - sessionStartMs) / 1000);
-          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-          const ss = String(sec % 60).padStart(2, '0');
-          document.getElementById('clockChip').textContent = '⏱ ' + mm + ':' + ss;
+          if (remainingSec > 0) remainingSec--;
+          const chip = document.getElementById('clockChip');
+          document.getElementById('clockText').textContent = formatMMSS(remainingSec);
+          chip.classList.toggle('warn', remainingSec <= 300 && remainingSec > 60);
+          chip.classList.toggle('crit', remainingSec <= 60);
+
+          if (remainingSec === 300 && !warned5Min) {
+            warned5Min = true;
+            showToast('تنبيه: تبقّى 5 دقائق فقط على انتهاء وقت الحصة الافتراضية.', 'timer', 5000);
+          } else if (remainingSec === 60 && !warned1Min) {
+            warned1Min = true;
+            showToast('تنبيه أخير: تبقّى دقيقة واحدة وستُغلق الحصة تلقائياً.', 'timer', 5000);
+          } else if (remainingSec <= 0) {
+            if (isTeacher) callGateway('room_end_session');
+            handleSessionEnded('max_duration');
+            return;
+          }
+
+          if (!isTeacher && teacherAbsent) {
+            if (graceRemainingSec > 0) graceRemainingSec--;
+            updateTeacherAbsentBanner();
+            if (graceRemainingSec <= 0) {
+              // Trigger server lifecycle enforcement & end gracefully
+              sendHeartbeat(false);
+              handleSessionEnded('teacher_left');
+            }
+          }
         }, 1000);
 
-        if (!isTeacher) {
-          heartbeatInterval = setInterval(() => sendHeartbeat(false), 30000);
-          window.addEventListener('pagehide', () => sendHeartbeat(true));
-        }
+        // 30-second heartbeat for BOTH Teacher (presence!) & Student (attendance!)
+        heartbeatInterval = setInterval(() => sendHeartbeat(false), 30000);
+        window.addEventListener('pagehide', () => {
+          if (isTeacher) callGateway('teacher_leaving', {}, true);
+          else sendHeartbeat(true);
+        });
       } catch (err) {
-        console.error('room connect failed', err);
-        setOverlay(true, '⚠️', 'تعذر الاتصال بخادم البث المباشر',
+        setOverlay(true, 'wifi_off', 'تعذر الاتصال بخادم البث المباشر',
           'تحقق من اتصال الإنترنت أو إعدادات خادم الفصول الافتراضية ثم حاول مرة أخرى.', true);
       }
     }
