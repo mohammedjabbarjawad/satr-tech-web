@@ -1075,6 +1075,22 @@
       return null;
     }
 
+    let currentSpotKey = '';
+    let currentSpotTrack = null;
+    let currentSpotVideoEl = null;
+    const filmstripTileMap = new Map(); // identity -> { el, camSid, camTrack, camVideoEl }
+
+    function updateSpeakingIndicators() {
+      if (!room) return;
+      const all = getAllParticipants();
+      for (const p of all) {
+        const entry = filmstripTileMap.get(p.identity);
+        if (entry && entry.el) {
+          entry.el.classList.toggle('speaking', Boolean(p.isSpeaking));
+        }
+      }
+    }
+
     function renderVideoStage() {
       if (!room || !window.LivekitClient) return;
       const LK = window.LivekitClient;
@@ -1112,66 +1128,135 @@
       }
 
       const box = document.getElementById('spotlightBox');
-      box.innerHTML = '';
-      box.classList.toggle('cover', !isScreen);
+      const spotTrackId = spotTrack ? (spotTrack.sid || (spotTrack.mediaStreamTrack && spotTrack.mediaStreamTrack.id) || 'trk') : 'none';
+      const spotIdentity = spotParticipant ? spotParticipant.identity : 'none';
+      const nextSpotKey = `${spotIdentity}|${spotTrackId}|${isScreen ? 1 : 0}`;
 
-      if (spotTrack) {
-        const vid = spotTrack.attach();
-        vid.playsInline = true;
-        vid.autoplay = true;
-        if (spotParticipant === room.localParticipant) vid.muted = true;
-        box.appendChild(vid);
-      } else {
-        const name = spotParticipant ? (spotParticipant.name || 'الأستاذ') : 'الفصل الافتراضي';
-        const initial = name.trim().charAt(0) || 'ن';
-        const ph = document.createElement('div');
-        ph.className = 'avatar-placeholder';
-        ph.innerHTML = `<div class="avatar-circle">${escapeHtml(initial)}</div>
-          <div style="font-size:16px;font-weight:800;">${escapeHtml(name)}</div>
-          <div style="font-size:12px;color:#B7D9C9;">${parseRole(spotParticipant) === 'teacher' ? 'البث الصوتي نشط — الكاميرا مغلقة' : 'مشارك في الحصة'}</div>`;
-        box.appendChild(ph);
+      // CRITICAL: Only rebuild the <video> element when track/source actually changes (eliminates camera flicker!)
+      if (nextSpotKey !== currentSpotKey) {
+        if (currentSpotTrack && currentSpotVideoEl) {
+          try { currentSpotTrack.detach(currentSpotVideoEl); } catch (_) {}
+        }
+        currentSpotTrack = null;
+        currentSpotVideoEl = null;
+        currentSpotKey = nextSpotKey;
+
+        box.innerHTML = '';
+        box.classList.toggle('cover', !isScreen);
+
+        if (spotTrack) {
+          const vid = spotTrack.attach();
+          vid.playsInline = true;
+          vid.autoplay = true;
+          vid.setAttribute('playsinline', '');
+          if (spotParticipant === room.localParticipant) {
+            vid.muted = true;
+            if (!isScreen) vid.style.transform = 'scaleX(-1)';
+          }
+          box.appendChild(vid);
+          currentSpotTrack = spotTrack;
+          currentSpotVideoEl = vid;
+        } else {
+          const name = spotParticipant ? (spotParticipant.name || 'الأستاذ') : 'الفصل الافتراضي';
+          const initial = name.trim().charAt(0) || 'ن';
+          const ph = document.createElement('div');
+          ph.className = 'avatar-placeholder';
+          ph.innerHTML = `<div class="avatar-circle">${escapeHtml(initial)}</div>
+            <div style="font-size:16px;font-weight:800;">${escapeHtml(name)}</div>
+            <div style="font-size:12px;color:#B7D9C9;">${parseRole(spotParticipant) === 'teacher' ? 'البث الصوتي نشط — الكاميرا مغلقة' : 'مشارك في الحصة'}</div>`;
+          box.appendChild(ph);
+        }
+
+        const lbl = document.createElement('div');
+        lbl.id = 'spotlightLabelEl';
+        lbl.className = 'spotlight-label';
+        box.appendChild(lbl);
       }
 
-      const lbl = document.createElement('div');
-      lbl.className = 'spotlight-label';
-      lbl.innerHTML = `<span class="mi mi-sm" style="color:var(--secondary)">${spotIcon}</span><span>${escapeHtml(spotLabel || 'الفصل الافتراضي')}</span>`;
-      box.appendChild(lbl);
+      const lblEl = document.getElementById('spotlightLabelEl');
+      if (lblEl) {
+        lblEl.innerHTML = `<span class="mi mi-sm" style="color:var(--secondary)">${spotIcon}</span><span>${escapeHtml(spotLabel || 'الفصل الافتراضي')}</span>`;
+      }
 
+      // Diff-based Filmstrip (never tears down live <video> tiles unless track actually changes!)
       const strip = document.getElementById('filmstrip');
-      strip.innerHTML = '';
       const others = isScreen ? all : all.filter(p => p !== spotParticipant);
-      for (const p of others) {
-        const tile = document.createElement('div');
-        tile.className = 'tile' + (p.isSpeaking ? ' speaking' : '') + (raisedHands.has(p.identity) ? ' hand-up' : '');
-        tile.onclick = () => { pinnedIdentity = p.identity; renderVideoStage(); };
+      const activeIds = new Set(others.map(p => p.identity));
 
-        const cam = getTrack(p, LK.Track.Source.Camera);
-        if (cam) {
-          const v = cam.attach();
-          v.playsInline = true;
-          v.autoplay = true;
-          if (p === room.localParticipant) v.muted = true;
-          tile.appendChild(v);
-        } else {
-          const av = document.createElement('div');
-          av.className = 'tile-avatar';
-          av.textContent = (p.name || 'ط').trim().charAt(0);
-          tile.appendChild(av);
+      for (const [id, entry] of filmstripTileMap.entries()) {
+        if (!activeIds.has(id)) {
+          if (entry.camTrack && entry.camVideoEl) {
+            try { entry.camTrack.detach(entry.camVideoEl); } catch (_) {}
+          }
+          entry.el.remove();
+          filmstripTileMap.delete(id);
         }
+      }
 
-        if (raisedHands.has(p.identity)) {
+      for (const p of others) {
+        const cam = getTrack(p, LK.Track.Source.Camera);
+        const camSid = cam ? (cam.sid || (cam.mediaStreamTrack && cam.mediaStreamTrack.id) || 'cam') : 'none';
+        let entry = filmstripTileMap.get(p.identity);
+
+        if (!entry) {
+          const tile = document.createElement('div');
+          tile.className = 'tile';
+          tile.onclick = () => { pinnedIdentity = p.identity; renderVideoStage(); };
+
+          const mediaHost = document.createElement('div');
+          mediaHost.className = 'tile-media-host';
+          mediaHost.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;';
+          tile.appendChild(mediaHost);
+
           const hb = document.createElement('div');
           hb.className = 'hand-badge';
+          hb.style.display = 'none';
           hb.innerHTML = '<span class="mi" style="font-size:13px">front_hand</span><span>يرفع يده</span>';
           tile.appendChild(hb);
+
+          const ft = document.createElement('div');
+          ft.className = 'tile-footer';
+          tile.appendChild(ft);
+
+          strip.appendChild(tile);
+          entry = { el: tile, mediaHost, handBadge: hb, footer: ft, camSid: '', camTrack: null, camVideoEl: null };
+          filmstripTileMap.set(p.identity, entry);
         }
 
+        if (entry.camSid !== camSid) {
+          if (entry.camTrack && entry.camVideoEl) {
+            try { entry.camTrack.detach(entry.camVideoEl); } catch (_) {}
+          }
+          entry.mediaHost.innerHTML = '';
+          entry.camSid = camSid;
+          entry.camTrack = null;
+          entry.camVideoEl = null;
+
+          if (cam) {
+            const v = cam.attach();
+            v.playsInline = true;
+            v.autoplay = true;
+            v.setAttribute('playsinline', '');
+            if (p === room.localParticipant) {
+              v.muted = true;
+              v.style.transform = 'scaleX(-1)';
+            }
+            entry.mediaHost.appendChild(v);
+            entry.camTrack = cam;
+            entry.camVideoEl = v;
+          } else {
+            const av = document.createElement('div');
+            av.className = 'tile-avatar';
+            av.textContent = (p.name || 'ط').trim().charAt(0);
+            entry.mediaHost.appendChild(av);
+          }
+        }
+
+        entry.el.classList.toggle('speaking', Boolean(p.isSpeaking));
+        entry.el.classList.toggle('hand-up', raisedHands.has(p.identity));
+        entry.handBadge.style.display = raisedHands.has(p.identity) ? 'inline-flex' : 'none';
         const micTrack = getTrack(p, LK.Track.Source.Microphone);
-        const ft = document.createElement('div');
-        ft.className = 'tile-footer';
-        ft.innerHTML = `<span class="tile-name">${escapeHtml(p.name || 'مشارك')}</span><span class="mi" style="font-size:15px;color:${micTrack ? '#92C121' : '#FCA5A5'}">${micTrack ? 'mic' : 'mic_off'}</span>`;
-        tile.appendChild(ft);
-        strip.appendChild(tile);
+        entry.footer.innerHTML = `<span class="tile-name">${escapeHtml(p.name || 'مشارك')}</span><span class="mi" style="font-size:15px;color:${micTrack ? '#92C121' : '#FCA5A5'}">${micTrack ? 'mic' : 'mic_off'}</span>`;
       }
 
       renderParticipantsList();
@@ -2259,7 +2344,13 @@
         room = new LK.Room({
           adaptiveStream: true,
           dynacast: true,
-          publishDefaults: { simulcast: true },
+          videoCaptureDefaults: {
+            resolution: LK.VideoPresets.h720.resolution,
+          },
+          publishDefaults: {
+            simulcast: true,
+            videoSimulcastLayers: [LK.VideoPresets.h180, LK.VideoPresets.h360, LK.VideoPresets.h720],
+          },
         });
 
         room.on(LK.RoomEvent.TrackSubscribed, (track) => {
@@ -2278,7 +2369,7 @@
         room.on(LK.RoomEvent.LocalTrackUnpublished, () => renderVideoStage());
         room.on(LK.RoomEvent.TrackMuted, () => renderVideoStage());
         room.on(LK.RoomEvent.TrackUnmuted, () => renderVideoStage());
-        room.on(LK.RoomEvent.ActiveSpeakersChanged, () => renderVideoStage());
+        room.on(LK.RoomEvent.ActiveSpeakersChanged, () => updateSpeakingIndicators());
 
         room.on(LK.RoomEvent.ParticipantConnected, (p) => {
           showToast('انضم ' + (p.name || 'مشارك') + ' إلى الحصة.', 'person_add');
